@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #050505;
+  --background: #050505;
+  --bg-card: #0a0a0a;
+  --card: #0a0a0a;
+  --bg-card-hover: #0f0f0f;
+  --bg-elevated: #111111;
+  --muted: #111111;
+  --color-surface: #1c1c1c;
+  --color-surface-border: #2a2a2a;
+  --color-primary: #26b65a;
+  --color-primary-foreground: #ffffff;
+  --color-primary-foreground-strong: #082412;
+  --color-secondary: #2e2e2e;
+  --color-accent: #364e3e;
+  --color-ring: #88d6a3;
+  --text: #e8e8e8;
+  --foreground: #e8e8e8;
+  --text-secondary: #888888;
+  --muted-foreground: #888888;
+  --color-text-subtle: #a1a1aa;
+  --text-dim: #555555;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-bright: rgba(255, 255, 255, 0.1);
+  --color-card-content: rgba(255, 255, 255, 0.04);
+  --color-input: rgba(255, 255, 255, 0.14);
+  --green-dim: rgba(38, 182, 90, 0.15);
+  --green-glow: rgba(38, 182, 90, 0.4);
+  --color-destructive: #ef4444;
+
+  --font-heading: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", "Fira Code", monospace;
+}
+
+@layer base {
+  html {
+    background-color: #050505;
+    color: #e8e8e8;
+    font-family: var(--font-body);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #050505;
+    color: #e8e8e8;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Section container matching agentphone.ai responsive clamping */
+.section-container {
+  width: 100%;
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+@media (min-width: 640px) {
+  .section-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+@media (min-width: 768px) {
+  .section-container {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+@media (min-width: 1024px) {
+  .section-container {
+    padding-left: clamp(3rem, 13.5vw, 16rem);
+    padding-right: clamp(3rem, 13.5vw, 16rem);
+  }
+}
+
+/* Radial glows */
+.hero-radial-glow {
+  background: radial-gradient(
+    ellipse 62% 55% at 50% 72%,
+    rgba(38, 182, 90, 0.92) 0%,
+    rgba(38, 182, 90, 0.52) 22%,
+    rgba(38, 182, 90, 0.2) 44%,
+    rgba(38, 182, 90, 0.05) 64%,
+    transparent 78%
+  );
+}
+
+.cta-card-glow {
+  background-image:
+    radial-gradient(circle at 50% 105%, rgba(38, 182, 90, 0.95), rgba(38, 182, 90, 0.32) 26%, rgba(23, 23, 23, 0) 58%),
+    radial-gradient(circle at 14% 88%, rgba(38, 182, 90, 0.28), transparent 22%),
+    radial-gradient(circle at 84% 90%, rgba(38, 182, 90, 0.32), transparent 20%),
+    radial-gradient(circle at 52% 18%, rgba(255, 255, 255, 0.04), transparent 34%);
+}
+
+/* Subtle grid background for hero */
+.hero-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 45%, #000 35%, transparent 100%);
+}
+
+/* Primary emerald button shadow & interaction */
+.btn-primary-glow {
+  background-color: #26b65a;
+  color: #ffffff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 28px rgba(5, 20, 11, 0.32);
+  transition:
+    transform 300ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 300ms cubic-bezier(0.2, 0, 0, 1),
+    box-shadow 300ms cubic-bezier(0.2, 0, 0, 1);
+}
+.btn-primary-glow:hover {
+  background-color: #2bc664;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 18px 38px rgba(38, 182, 90, 0.28);
+}
+.btn-primary-glow:active {
+  transform: scale(0.96);
+}
+
+/* Keyframes extracted from agentphone.ai */
+@keyframes hero-wave-bg {
+  0%, 100% {
+    transform: scaleY(0.45);
+  }
+  25% {
+    transform: scaleY(1.1);
+  }
+  50% {
+    transform: scaleY(0.65);
+  }
+  75% {
+    transform: scaleY(1.25);
+  }
+}
+
+@keyframes hero-wave-fg {
+  0%, 100% {
+    transform: scaleY(0.5);
+  }
+  20% {
+    transform: scaleY(1.35);
+  }
+  45% {
+    transform: scaleY(0.7);
+  }
+  70% {
+    transform: scaleY(1.15);
+  }
+  85% {
+    transform: scaleY(0.55);
+  }
+}
+
+@keyframes waveform {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.32);
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% {
+    box-shadow: 0 0 4px #26b65a;
+    opacity: 1;
+  }
+  50% {
+    box-shadow: 0 0 12px #26b65a, 0 0 24px rgba(38, 182, 90, 0.35);
+    opacity: 0.78;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes enter-stagger {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-hero-wave-bg {
+  animation: hero-wave-bg var(--wave-dur, 1.4s) ease-in-out infinite;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+.animate-hero-wave-fg {
+  animation: hero-wave-fg var(--wave-dur, 1.15s) ease-in-out infinite;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+.animate-waveform {
+  animation: waveform 0.9s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 5s ease-in-out infinite;
+}
+
+.animate-float-slow {
+  animation: float-slow 6.5s ease-in-out infinite;
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+.animate-gradient-shift {
+  animation: gradient-shift 5s ease-in-out infinite;
+}
+
+.animate-enter-stagger {
+  animation: enter-stagger 0.45s cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 18s linear infinite;
+}
+
+.animate-ticker {
+  animation: ticker-scroll 26s linear infinite;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.22);
+}

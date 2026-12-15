@@ -1,0 +1,388 @@
+import React, { useState } from 'react'
+import { ArrowRight, Pause, Phone, Play, MessageSquare } from 'lucide-react'
+import {
+  MascotHappy,
+  MascotLaptop,
+  MascotTea,
+  MascotUnsure,
+} from './IconsAndMascots'
+import { PromptSwitcher } from './PromptSwitcher'
+
+type DemoMode = 'call' | 'message'
+type IndustryKey = 'home' | 'restaurant' | 'emergency' | 'realestate' | 'healthcare'
+
+const INDUSTRY_DEMOS: Record<
+  IndustryKey,
+  {
+    label: string
+    liveBadge: string
+    callTranscript: string
+    smsOutgoing1: string
+    smsIncoming: string
+    smsOutgoing2: string
+    voiceDuration: string
+  }
+> = {
+  home: {
+    label: 'Home Services',
+    liveBadge: 'UFOUND MECHANICAL · AUSTIN · <400MS',
+    callTranscript:
+      '“Our closest HVAC tech is 11 minutes away. Would 10:00 AM to 12:00 PM tomorrow work?”',
+    smsOutgoing1:
+      'Hi! Your HVAC diagnostic is booked for tomorrow, 10:00 AM – 12:00 PM at 2410 S Congress Ave.',
+    smsIncoming: 'Awesome, thank you! Will the tech text before arriving?',
+    smsOutgoing2: 'Yes — you’ll get an automated text 15 mins before arrival.',
+    voiceDuration: '00:05',
+  },
+  restaurant: {
+    label: 'Restaurant',
+    liveBadge: 'SONDER · COPENHAGEN · DA / EN',
+    callTranscript:
+      '“We have a quiet corner table for 4 at 7:30 PM tonight. Shall I confirm it for you?”',
+    smsOutgoing1:
+      'Table for 4 confirmed tonight at 7:30 PM at Sonder Copenhagen. Reply if you need directions!',
+    smsIncoming: 'Perfect, thank you! Any parking nearby?',
+    smsOutgoing2: 'Yes, underground parking is 2 mins away on Bredgade 42.',
+    voiceDuration: '00:04',
+  },
+  emergency: {
+    label: 'Emergency',
+    liveBadge: 'APEX DISPATCH · TORONTO · <2S BOOKING',
+    callTranscript:
+      '“Shut off the main water valve under the stairs first—our emergency plumber is locked in.”',
+    smsOutgoing1:
+      'Emergency plumber dispatched to your address. Main valve shutoff confirmed. ETA: 25 mins.',
+    smsIncoming: 'Got the valve closed, water stopped! Thank you.',
+    smsOutgoing2: 'Great job. Our technician will call when 5 minutes out.',
+    voiceDuration: '00:06',
+  },
+  realestate: {
+    label: 'Real Estate',
+    liveBadge: 'NORDIC LIVING · DUBAI · EN / AR / HI',
+    callTranscript:
+      '“I’ve matched 3 waterfront 2-bedroom apartments in your budget—want to view tomorrow at 4 PM?”',
+    smsOutgoing1:
+      'Your Marina viewing with Nordic Living is confirmed for tomorrow at 4:00 PM.',
+    smsIncoming: 'Thank you! Looking forward to seeing all three units.',
+    smsOutgoing2: 'Sent the building pin and advisor contact to your calendar.',
+    voiceDuration: '00:04',
+  },
+  healthcare: {
+    label: 'Medical Clinic',
+    liveBadge: 'NORTHSIDE HEALTH · HIPAA LOGGED',
+    callTranscript:
+      '“Dr. Patel has an opening tomorrow at 9:30 AM. I can reserve that visit for you now.”',
+    smsOutgoing1:
+      'Appointment confirmed with Dr. Patel tomorrow at 9:30 AM at Northside Family Health.',
+    smsIncoming: 'Thanks! Do I need to bring anything?',
+    smsOutgoing2: 'Just your photo ID and insurance card 10 minutes prior.',
+    voiceDuration: '00:04',
+  },
+}
+
+const WAVE_BARS = Array.from({ length: 44 }, (_, i) => {
+  const center = 21.5
+  const dist = Math.abs(i - center) / center
+  const baseHeight = Math.max(18, Math.round((1 - dist * 0.72) * 92 + ((i * 19) % 24)))
+  const color =
+    i % 7 === 0
+      ? 'bg-amber-300/90'
+      : i % 3 === 0
+        ? 'bg-[#26b65a]'
+        : 'bg-white/85'
+  const dur = `${(0.9 + ((i * 7) % 10) * 0.08).toFixed(2)}s`
+  const delay = `${(((i * 3) % 12) * -0.11).toFixed(2)}s`
+  return { baseHeight, color, dur, delay }
+})
+
+const AUDIO_NOTE_BARS = [
+  24, 42, 30, 58, 76, 44, 65, 88, 52, 70, 95, 60, 48, 82, 66, 38, 72, 90, 54,
+  40, 62, 84, 50, 32, 46, 28,
+]
+
+export function HeroSection() {
+  const [demoMode, setDemoMode] = useState<DemoMode>('call')
+  const [industry, setIndustry] = useState<IndustryKey>('home')
+  const [playingVoiceNote, setPlayingVoiceNote] = useState(false)
+
+  const current = INDUSTRY_DEMOS[industry]
+
+  return (
+    <>
+      <section
+        aria-label="Vox Lab hero"
+        className="relative overflow-hidden pt-6 sm:pt-10 pb-16 sm:pb-24"
+      >
+        {/* Background Grid + Intense Emerald Radial Glow */}
+        <div className="pointer-events-none absolute inset-0 hero-grid-bg" />
+        <div className="pointer-events-none absolute inset-x-0 top-[140px] bottom-[-80px] hero-radial-glow opacity-75 animate-gradient-shift" />
+
+        {/* 4 Rotated Line-Art Mascots at opacity-[0.18] */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="hidden md:block absolute top-14 left-[7%] w-24 h-24 text-white opacity-[0.18] animate-float-slow"
+            style={{ '--rot': '-14deg' } as React.CSSProperties}
+          >
+            <MascotUnsure className="w-full h-full" />
+          </div>
+          <div
+            className="hidden md:block absolute top-20 right-[8%] w-24 h-24 text-white opacity-[0.18] animate-float-slow"
+            style={{ '--rot': '12deg', animationDelay: '-2s' } as React.CSSProperties}
+          >
+            <MascotTea className="w-full h-full" />
+          </div>
+          <div
+            className="hidden sm:block absolute bottom-28 left-[5%] w-24 h-24 text-white opacity-[0.18] animate-float-slow"
+            style={{ '--rot': '10deg', animationDelay: '-3.5s' } as React.CSSProperties}
+          >
+            <MascotHappy className="w-full h-full" />
+          </div>
+          <div
+            className="hidden sm:block absolute bottom-24 right-[6%] w-24 h-24 text-white opacity-[0.18] animate-float-slow"
+            style={{ '--rot': '-12deg', animationDelay: '-1.2s' } as React.CSSProperties}
+          >
+            <MascotLaptop className="w-full h-full" />
+          </div>
+        </div>
+
+        <div className="section-container relative z-10 flex flex-col items-center text-center">
+          {/* Studio Badge */}
+          <a
+            href="#walkthrough"
+            className="animate-enter-stagger inline-flex items-center gap-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-3.5 py-1.5 text-xs sm:text-[13px] text-white/85 transition-colors mb-7"
+            style={{ filter: 'drop-shadow(rgba(4, 21, 10, 0.1) 0px 1px 12px)' }}
+          >
+            <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
+            <span className="font-medium text-white">Vox Lab</span>
+            <span className="text-white/55">· AI Voice Studio by Muhammad Anas</span>
+          </a>
+
+          {/* Display Headline */}
+          <h1
+            className="animate-enter-stagger font-heading font-bold text-white leading-[0.95] tracking-[-0.06em] max-w-4xl"
+            style={{
+              fontSize: 'clamp(2.5rem, 7.5vw, 5.25rem)',
+              animationDelay: '60ms',
+            }}
+          >
+            AI Voice Agents
+            <br />
+            That Answer Like Humans
+          </h1>
+
+          {/* Subheadline */}
+          <p
+            className="animate-enter-stagger mt-6 max-w-xl text-base sm:text-[17px] text-[#a1a1aa] leading-relaxed"
+            style={{ animationDelay: '120ms' }}
+          >
+            I build custom voice agents that pick up every call, qualify leads,
+            handle emergencies, and book appointments 24/7—so your team never
+            misses a customer.
+          </p>
+
+          {/* Primary CTA + Quick Connect Switcher */}
+          <div
+            className="animate-enter-stagger mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5"
+            style={{ animationDelay: '180ms' }}
+          >
+            <a
+              href="#walkthrough"
+              className="group btn-primary-glow inline-flex items-center gap-2 rounded-full min-h-12 px-6 py-3 font-heading text-[15px] font-bold tracking-[-0.01em]"
+            >
+              <span>See Live Agents</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </a>
+
+            <PromptSwitcher />
+          </div>
+
+          {/* Interactive Industry Agent Demo Card */}
+          <div
+            className="animate-enter-stagger mt-11 w-full max-w-[700px]"
+            style={{ animationDelay: '240ms' }}
+          >
+            {/* Industry Selector Pills */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 mb-3.5">
+              {(Object.keys(INDUSTRY_DEMOS) as IndustryKey[]).map((key) => {
+                const active = industry === key
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setIndustry(key)}
+                    className={`px-3 py-1 rounded-full text-xs font-mono transition-all cursor-pointer ${
+                      active
+                        ? 'bg-[#26b65a]/20 text-[#26b65a] border border-[#26b65a]/45 font-semibold'
+                        : 'bg-white/[0.03] text-white/55 border border-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {INDUSTRY_DEMOS[key].label}
+                  </button>
+                )
+              })}
+            </div>
+
+            <div className="relative rounded-2xl border border-white/[0.1] bg-[#0a0a0a]/80 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between p-5 sm:p-8">
+              {demoMode === 'call' ? (
+                <div className="flex-1 flex flex-col items-center justify-center gap-6">
+                  {/* Live Call Pill */}
+                  <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/[0.08] px-3.5 py-1.5 text-xs font-mono text-white/80">
+                    <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
+                    <span>{current.liveBadge}</span>
+                  </div>
+
+                  {/* Animated Multi-bar Waveform */}
+                  <div
+                    className="relative flex items-center justify-center gap-[3px] sm:gap-[5px] h-36 sm:h-44 w-full max-w-lg px-2"
+                    aria-label="Animated voice call waveform"
+                  >
+                    {WAVE_BARS.map((bar, idx) => (
+                      <span
+                        key={idx}
+                        className={`w-[3px] sm:w-[4px] rounded-full origin-center ${bar.color} ${
+                          idx % 2 === 0 ? 'animate-hero-wave-fg' : 'animate-hero-wave-bg'
+                        }`}
+                        style={
+                          {
+                            height: `${bar.baseHeight}%`,
+                            '--wave-dur': bar.dur,
+                            '--wave-delay': bar.delay,
+                          } as React.CSSProperties
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  {/* Live Transcript Caption */}
+                  <p className="text-xs sm:text-sm text-white/70 font-mono max-w-lg">
+                    {current.callTranscript}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex-1 flex flex-col justify-between gap-3 text-left max-w-md mx-auto w-full">
+                  <div className="text-center text-[11px] font-mono text-white/40">
+                    Post-Call SMS · {current.label}
+                  </div>
+
+                  <div className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2.5 text-[13px] sm:text-sm text-white leading-snug shadow-sm">
+                    {current.smsOutgoing1}
+                  </div>
+
+                  <div className="self-start flex items-center gap-3 rounded-2xl rounded-bl-sm bg-[#0b84fe] px-3.5 py-2.5 text-white shadow-sm">
+                    <button
+                      type="button"
+                      onClick={() => setPlayingVoiceNote((v) => !v)}
+                      aria-label={playingVoiceNote ? 'Pause voice note' : 'Play voice note'}
+                      className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                    >
+                      {playingVoiceNote ? (
+                        <Pause className="w-3.5 h-3.5 fill-white" />
+                      ) : (
+                        <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                      )}
+                    </button>
+                    <div className="flex items-center gap-[2px] h-7">
+                      {AUDIO_NOTE_BARS.map((h, idx) => (
+                        <span
+                          key={idx}
+                          className={`w-[2.5px] rounded-full bg-white/90 ${
+                            playingVoiceNote ? 'animate-waveform' : ''
+                          }`}
+                          style={{
+                            height: `${h}%`,
+                            animationDelay: `${idx * 0.05}s`,
+                          }}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] font-mono text-white/90 ml-1">
+                      {current.voiceDuration}
+                    </span>
+                  </div>
+
+                  <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
+                    {current.smsIncoming}
+                  </div>
+
+                  <div className="self-end max-w-[82%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2 text-[13px] sm:text-sm text-white">
+                    {current.smsOutgoing2}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Floating Pill Toggle: Call | Message */}
+            <div className="mt-5 flex justify-center">
+              <div className="inline-flex items-center rounded-full bg-[#111111]/90 border border-white/[0.1] p-1 shadow-[0_12px_30px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                <button
+                  type="button"
+                  onClick={() => setDemoMode('call')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-heading font-bold transition-all duration-200 cursor-pointer ${
+                    demoMode === 'call'
+                      ? 'bg-[#26b65a] text-white shadow-sm'
+                      : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  <Phone className="w-3.5 h-3.5" />
+                  <span>Call</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoMode('message')}
+                  className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-[13px] font-heading font-bold transition-all duration-200 cursor-pointer ${
+                    demoMode === 'message'
+                      ? 'bg-[#26b65a] text-white shadow-sm'
+                      : 'text-white/60 hover:text-white'
+                  }`}
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span>Message</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Sub-caption */}
+      <div className="section-container pb-12 text-center">
+        <p className="mx-auto max-w-[52rem] text-sm sm:text-base text-white/70 leading-relaxed">
+          <span className="text-white font-medium">Zero missed calls.</span>{' '}
+          Instant calendar & CRM booking. Available{' '}
+          <span className="text-[#26b65a] font-medium">24/7</span> in English,
+          Danish, Arabic & Hindi.
+        </p>
+      </div>
+
+      {/* Tech Stack Strip */}
+      <section
+        id="ecosystem"
+        aria-label="Powered by modern voice AI stack"
+        className="section-container py-12 sm:py-16 border-y border-white/[0.06]"
+      >
+        <p className="text-center text-xs font-mono uppercase tracking-[0.16em] text-white/40 mb-8">
+          Powered by industry-leading voice & automation tech
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-8 sm:gap-x-12 gap-y-6 text-white/45">
+          {[
+            'Retell AI',
+            'Vapi',
+            'ElevenLabs',
+            'Deepgram',
+            'Twilio',
+            'n8n',
+            'Cal.com',
+            'Supabase',
+          ].map((tech) => (
+            <div
+              key={tech}
+              className="font-heading font-bold text-base sm:text-lg tracking-tight hover:text-white/85 transition-colors select-none"
+            >
+              {tech}
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
+  )
+}

@@ -165,9 +165,9 @@ export function HeroSection() {
               animationDelay: '60ms',
             }}
           >
-            AI Voice Agents
+            Voice Agents
             <br />
-            That Answer Like Humans
+            That Book For You
           </h1>
 
           {/* Subheadline */}
@@ -175,9 +175,8 @@ export function HeroSection() {
             className="animate-enter-stagger mt-6 max-w-xl text-base sm:text-[17px] text-[#a1a1aa] leading-relaxed"
             style={{ animationDelay: '120ms' }}
           >
-            I build custom voice agents that pick up every call, qualify leads,
-            handle emergencies, and book appointments 24/7—so your team never
-            misses a customer.
+            Custom AI voice agents that answer every call, qualify leads, and
+            book straight to your calendar 24/7.
           </p>
 
           {/* Primary CTA + Quick Connect Switcher */}

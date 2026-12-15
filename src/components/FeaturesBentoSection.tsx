@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { CalendarCheck, Check, MapPin, ShieldAlert } from 'lucide-react'
+import { Reveal } from './Reveal'
 
 const TOOL_CATEGORIES = [
   'Calendars',
@@ -39,13 +40,16 @@ export function FeaturesBentoSection() {
 
   return (
     <section id="features" className="section-container py-20 sm:py-28">
-      <div className="mb-12">
-        <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-white">
-          Everything your front desk needs, automated
-        </h2>
-      </div>
+      <Reveal>
+        <div className="mb-12">
+          <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-white">
+            Everything your front desk needs, automated
+          </h2>
+        </div>
+      </Reveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <Reveal delayMs={80}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {/* Card 1: Never miss a call again */}
         <div className="rounded-2xl border border-white/[0.06] bg-[#0a0a0a] p-6 sm:p-8 flex flex-col justify-between min-h-[340px] hover:border-white/[0.12] transition-colors">
           <div className="space-y-3 mb-8">
@@ -212,6 +216,7 @@ export function FeaturesBentoSection() {
           </div>
         </div>
       </div>
+      </Reveal>
     </section>
   )
 }

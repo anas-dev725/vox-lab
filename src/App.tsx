@@ -3,6 +3,7 @@ import { AnnouncementAndHeader } from './components/AnnouncementAndHeader'
 import { HeroSection } from './components/HeroSection'
 import { LiveAgentWalkthrough } from './components/LiveAgentWalkthrough'
 import { FeaturesBentoSection } from './components/FeaturesBentoSection'
+import { VoiceUseCasesSection } from './components/VoiceUseCasesSection'
 import { UseCasesSection } from './components/UseCasesSection'
 import { FaqSection } from './components/FaqSection'
 import { BottomCtaAndFooter } from './components/BottomCtaAndFooter'
@@ -15,6 +16,7 @@ export default function App() {
         <HeroSection />
         <LiveAgentWalkthrough />
         <FeaturesBentoSection />
+        <VoiceUseCasesSection />
         <UseCasesSection />
         <FaqSection />
         <BottomCtaAndFooter />

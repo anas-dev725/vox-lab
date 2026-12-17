@@ -9,7 +9,6 @@ import {
   MapPin,
   MessageSquare,
   PhoneCall,
-  Zap,
 } from 'lucide-react'
 import { Reveal } from './Reveal'
 
@@ -147,7 +146,7 @@ export function VoiceUseCasesSection() {
         </div>
 
         {/* Full-Width Rounded Showcase Stage with < > Arrows */}
-        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center px-11 py-7 sm:p-12">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -160,7 +159,7 @@ export function VoiceUseCasesSection() {
             type="button"
             onClick={prev}
             aria-label="Previous use case"
-            className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-9 h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
+            className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-7 h-11 sm:w-9 sm:h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -169,7 +168,7 @@ export function VoiceUseCasesSection() {
             type="button"
             onClick={next}
             aria-label="Next use case"
-            className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-9 h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
+            className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-7 h-11 sm:w-9 sm:h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -266,7 +265,7 @@ export function VoiceUseCasesSection() {
               {/* Top Speed-to-Lead Banner */}
               <div className="rounded-xl bg-[#111412]/90 border border-[#26b65a]/35 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
                 <span className="inline-flex items-center gap-2 text-[#26b65a]">
-                  <Zap className="w-3.5 h-3.5" />
+                  <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
                   NEW WEB LEAD → OUTBOUND CALL TRIGGERED IN 0.8s
                 </span>
                 <span className="text-white/60">98% faster than manual follow-up</span>

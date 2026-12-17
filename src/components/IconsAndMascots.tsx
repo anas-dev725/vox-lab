@@ -17,45 +17,16 @@ export function VoxLabLogo({ className = '' }: { className?: string }) {
   )
 }
 
-/** Cute signature AgentPhone robot-head with phone receiver icon */
+/** Signature Vox Lab Voice-Wave "V" Emblem */
 export function RobotPhoneIcon({ className = 'w-6 h-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
-      {/* Antenna */}
-      <path d="M18 4V8" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-      <circle cx="18" cy="3.5" r="1.7" fill="currentColor" />
-      {/* Robot head */}
-      <rect
-        x="6"
-        y="8"
-        width="24"
-        height="20"
-        rx="6"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        fill="rgba(255,255,255,0.04)"
-      />
-      {/* Ear / phone receiver */}
-      <path
-        d="M3.5 14C3.5 12.8954 4.39543 12 5.5 12H6V23H5.5C4.39543 23 3.5 22.1046 3.5 21V14Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M30 12H30.5C31.6046 12 32.5 12.8954 32.5 14V21C32.5 22.1046 31.6046 23 30.5 23H30V12Z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      {/* Eyes */}
-      <circle cx="13.5" cy="16.5" r="2" fill="currentColor" />
-      <circle cx="22.5" cy="16.5" r="2" fill="currentColor" />
-      {/* Smile / handset curve */}
-      <path
-        d="M13 21.5C14.5 23.2 21.5 23.2 23 21.5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
+      {/* 5 vertical soundwave bars forming a sleek "V" silhouette */}
+      <rect x="6" y="8" width="3.4" height="12" rx="1.7" fill="currentColor" opacity="0.72" />
+      <rect x="11.4" y="11" width="3.4" height="14" rx="1.7" fill="currentColor" opacity="0.9" />
+      <rect x="16.3" y="13" width="3.4" height="16" rx="1.7" fill="#26b65a" />
+      <rect x="21.2" y="11" width="3.4" height="14" rx="1.7" fill="currentColor" opacity="0.9" />
+      <rect x="26.6" y="8" width="3.4" height="12" rx="1.7" fill="currentColor" opacity="0.72" />
     </svg>
   )
 }

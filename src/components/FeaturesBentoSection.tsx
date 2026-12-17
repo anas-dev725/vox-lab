@@ -138,7 +138,7 @@ export function FeaturesBentoSection() {
         {/* Masonry-style 2-column Bento Grid matching agentphone.ai */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
           {/* LEFT COLUMN */}
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5 h-full">
             {/* Top-Left Card (Taller): Flowing Stacked 3D Notification Cards */}
             <div
               onClick={() =>
@@ -204,7 +204,7 @@ export function FeaturesBentoSection() {
             </div>
 
             {/* Bottom-Left Card: Smart Routing in One Call */}
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] p-6 sm:p-8 min-h-[295px] flex flex-col justify-between group hover:border-[#26b65a]/35 transition-colors">
+            <div className="relative flex-1 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] p-6 sm:p-8 min-h-[295px] flex flex-col justify-between group hover:border-[#26b65a]/35 transition-colors">
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{
@@ -214,7 +214,7 @@ export function FeaturesBentoSection() {
               />
 
               <div className="relative z-10 flex items-center justify-between gap-2">
-                <h3 className="font-heading text-xl sm:text-2xl font-bold text-white tracking-tight">
+                <h3 className="font-heading text-lg sm:text-xl font-bold text-white tracking-tight">
                   Smart routing in one call
                 </h3>
                 <div className="inline-flex rounded-full bg-white/[0.04] border border-white/[0.08] p-0.5 text-[10px] font-mono">
@@ -311,7 +311,7 @@ export function FeaturesBentoSection() {
           </div>
 
           {/* RIGHT COLUMN */}
-          <div className="flex flex-col gap-5">
+          <div className="flex flex-col gap-5 h-full">
             {/* Top-Right Card (Shorter): Audio-to-Text Laser Scanner */}
             <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] p-6 sm:p-8 min-h-[260px] flex flex-col justify-between group hover:border-[#26b65a]/35 transition-colors">
               <div
@@ -365,7 +365,7 @@ export function FeaturesBentoSection() {
             </div>
 
             {/* Bottom-Right Card (Taller): Icon-Tabbed Tool Integration */}
-            <div className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] p-6 sm:p-8 min-h-[375px] flex flex-col justify-between group hover:border-[#26b65a]/35 transition-colors">
+            <div className="relative flex-1 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a] p-6 sm:p-8 min-h-[375px] flex flex-col justify-between group hover:border-[#26b65a]/35 transition-colors">
               <div
                 className="pointer-events-none absolute inset-0"
                 style={{

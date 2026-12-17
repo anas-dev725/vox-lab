@@ -1,5 +1,14 @@
-import React, { useState } from 'react'
-import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
+import React, { useEffect, useState } from 'react'
+import {
+  CalendarCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  MapPin,
+  PhoneCall,
+  RotateCcw,
+  TrendingUp,
+} from 'lucide-react'
 import { Reveal } from './Reveal'
 
 const TABS = [
@@ -14,9 +23,9 @@ const TABS = [
     desc: 'Calls new leads in <1s, qualifies intent, and updates your CRM.',
   },
   {
-    id: 'emergency',
-    title: 'Emergency Triage',
-    desc: 'Spots urgent hazards, gives safety steps, and dispatches fast.',
+    id: 'dispatch',
+    title: 'Dispatch Agent',
+    desc: 'Diagnoses trade issues, checks drive times, and queues technicians.',
   },
   {
     id: 'all-agents',
@@ -24,6 +33,90 @@ const TABS = [
     desc: 'Your agents are live 24/7. Calls in, bookings and SMS out.',
   },
 ] as const
+
+interface FlowStageData {
+  badge: string
+  meta: string
+  icon: React.ComponentType<{ className?: string }>
+  steps: { label: string; detail: string; status: string }[]
+  outcomeLabel: string
+  outcomeValue: string
+}
+
+const FLOW_STAGES: Record<0 | 1 | 2, FlowStageData> = {
+  0: {
+    badge: 'APPOINTMENT BOOKING FLOW',
+    meta: 'Cal.com · Google Calendar · SMS',
+    icon: CalendarCheck,
+    steps: [
+      {
+        label: '1. Caller requests time',
+        detail: '“Do you have a table for 4 tonight at 7:30 PM?”',
+        status: 'Captured',
+      },
+      {
+        label: '2. Live calendar check',
+        detail: 'Scanning dining room & Table #12 availability...',
+        status: 'Available',
+      },
+      {
+        label: '3. Slot locked & SMS sent',
+        detail: 'Confirmed for 7:30 PM · Map & parking texted.',
+        status: 'Confirmed ✓',
+      },
+    ],
+    outcomeLabel: 'Result',
+    outcomeValue: '0 missed calls · Instant SMS confirmation',
+  },
+  1: {
+    badge: 'LEAD QUALIFICATION FLOW',
+    meta: 'Speed-to-Lead · HubSpot · Cal.com',
+    icon: TrendingUp,
+    steps: [
+      {
+        label: '1. New web lead dialed',
+        detail: 'Inbound form submitted → Outbound call placed in 0.8s.',
+        status: '0.8s Dial',
+      },
+      {
+        label: '2. Criteria extracted',
+        detail: '2-Bedroom · Dubai Marina · Budget: 2.8M AED.',
+        status: 'Qualified',
+      },
+      {
+        label: '3. Viewing & CRM synced',
+        detail: 'Tomorrow 4:00 PM booked · Pipeline stage updated.',
+        status: 'Synced ✓',
+      },
+    ],
+    outcomeLabel: 'Result',
+    outcomeValue: '4.2x more viewings booked · Zero manual entry',
+  },
+  2: {
+    badge: 'DISPATCH AGENT FLOW',
+    meta: 'Ufound Mechanical · Austin, TX · OSRM',
+    icon: MapPin,
+    steps: [
+      {
+        label: '1. Issue & address captured',
+        detail: 'Outdoor AC rattling · 2410 S Congress Ave, Austin.',
+        status: '<400ms',
+      },
+      {
+        label: '2. Road drive-time check',
+        detail: 'Closest HVAC tech is 11.4 min away (under 15m cap).',
+        status: '11.4 min',
+      },
+      {
+        label: '3. Arrival window queued',
+        detail: 'Wed 10:00 AM–12:00 PM locked for human dispatch.',
+        status: 'Queued ✓',
+      },
+    ],
+    outcomeLabel: 'Result',
+    outcomeValue: '+30% higher booking density · 15-min route cap',
+  },
+}
 
 const MINI_CONVERSATION_CARDS = [
   {
@@ -49,7 +142,7 @@ const MINI_CONVERSATION_CARDS = [
     ],
   },
   {
-    title: 'Emergency Plumber',
+    title: 'Trade Dispatch',
     lines: [
       { dir: '>', text: 'Pipe burst under our sink!' },
       { dir: '<', text: 'Turn the main valve clockwise now' },
@@ -95,11 +188,30 @@ const MINI_CONVERSATION_CARDS = [
 ]
 
 export function VoiceUseCasesSection() {
-  const [activeIndex, setActiveIndex] = useState<number>(3)
+  const [activeIndex, setActiveIndex] = useState<number>(0)
+  const [flowStep, setFlowStep] = useState<number>(0)
 
-  const prev = () =>
-    setActiveIndex((i) => (i - 1 + TABS.length) % TABS.length)
-  const next = () => setActiveIndex((i) => (i + 1) % TABS.length)
+  // Auto-advance the live 3-step flow whenever viewing tabs 0, 1, or 2
+  useEffect(() => {
+    if (activeIndex === 3) return
+    const timer = setInterval(() => {
+      setFlowStep((s) => (s + 1) % 3)
+    }, 2000)
+    return () => clearInterval(timer)
+  }, [activeIndex])
+
+  const selectTab = (idx: number) => {
+    setActiveIndex(idx)
+    setFlowStep(0)
+  }
+
+  const prev = () => selectTab((activeIndex - 1 + TABS.length) % TABS.length)
+  const next = () => selectTab((activeIndex + 1) % TABS.length)
+
+  const currentFlow =
+    activeIndex === 0 || activeIndex === 1 || activeIndex === 2
+      ? FLOW_STAGES[activeIndex]
+      : null
 
   return (
     <section id="use-cases" className="section-container py-20 sm:py-28">
@@ -126,7 +238,7 @@ export function VoiceUseCasesSection() {
                 role="tab"
                 type="button"
                 aria-selected={active}
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => selectTab(idx)}
                 className={`text-left rounded-2xl p-5 transition-all duration-300 cursor-pointer ${
                   active
                     ? 'bg-[#161616] border border-white/[0.12] shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
@@ -153,7 +265,7 @@ export function VoiceUseCasesSection() {
         </div>
 
         {/* Full-Width Rounded Showcase Stage with < > Arrows */}
-        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[420px] flex items-center justify-center p-6 sm:p-10">
+        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center p-6 sm:p-10">
           {/* Deep Centered Emerald Radial Glow */}
           <div
             className="pointer-events-none absolute inset-0"
@@ -182,135 +294,105 @@ export function VoiceUseCasesSection() {
             <ChevronRight className="w-4 h-4" />
           </button>
 
-          {/* Stage 0: Appointment Booking */}
-          {activeIndex === 0 && (
+          {/* Interactive Live Flow for Stages 0, 1, 2 */}
+          {currentFlow && (
             <div
-              key="stage-booking"
-              className="relative z-10 w-full max-w-2xl animate-enter-stagger space-y-3"
+              key={`stage-${activeIndex}`}
+              className="relative z-10 w-full max-w-2xl animate-enter-stagger space-y-4 px-6 sm:px-4"
             >
-              <div className="flex items-center justify-between text-xs font-mono text-white/60 mb-2">
+              {/* Flow Header */}
+              <div className="flex items-center justify-between gap-3 text-xs font-mono">
                 <span className="inline-flex items-center gap-2 text-[#26b65a]">
                   <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
-                  LIVE CALENDAR SYNC
+                  {currentFlow.badge}
                 </span>
-                <span>Cal.com · Google Calendar · Calendly</span>
-              </div>
-              {[
-                {
-                  slot: 'Wed · 10:00 AM – 12:00 PM',
-                  sub: 'HVAC Diagnostic · Ufound Mechanical (Austin)',
-                },
-                {
-                  slot: 'Tonight · 7:30 PM (Table for 4)',
-                  sub: 'Bilingual DA/EN · Sonder Copenhagen',
-                },
-                {
-                  slot: 'Tomorrow · 9:30 AM',
-                  sub: 'Dr. Patel Follow-up · Northside Family Health',
-                },
-              ].map((row, rIdx) => (
-                <div
-                  key={row.slot}
-                  className={`rounded-xl px-5 py-4 border flex items-center justify-between gap-4 backdrop-blur-md ${
-                    rIdx === 0
-                      ? 'bg-[#121914]/90 border-[#26b65a]/45'
-                      : 'bg-[#111412]/80 border-white/[0.08]'
-                  }`}
-                >
-                  <div>
-                    <div className="text-sm font-medium text-white">
-                      {row.slot}
-                    </div>
-                    <div className="text-xs text-white/50 mt-0.5">{row.sub}</div>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#26b65a]/15 border border-[#26b65a]/35 px-3 py-1 text-xs font-mono text-[#26b65a] shrink-0">
-                    <Check className="w-3.5 h-3.5" /> Booked
+                <div className="flex items-center gap-3">
+                  <span className="hidden sm:inline text-white/45">
+                    {currentFlow.meta}
                   </span>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Stage 1: Lead Qualification */}
-          {activeIndex === 1 && (
-            <div
-              key="stage-qualification"
-              className="relative z-10 w-full max-w-2xl animate-enter-stagger space-y-4"
-            >
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="inline-flex items-center gap-2 text-[#26b65a]">
-                  <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
-                  OUTBOUND SPEED-TO-LEAD
-                </span>
-                <span className="rounded-full bg-[#26b65a]/15 border border-[#26b65a]/30 px-3 py-0.5 text-[#26b65a]">
-                  Triggered in &lt;1 second
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="rounded-xl bg-[#111412]/90 border border-white/[0.08] p-4 space-y-2">
-                  <div className="text-[11px] font-mono text-white/45">
-                    QUALIFIED CRITERIA
-                  </div>
-                  <div className="text-sm font-medium text-white">
-                    2-Bedroom · Dubai Marina
-                  </div>
-                  <div className="text-xs font-mono text-[#26b65a]">
-                    Budget: 2.8M AED · Verified
-                  </div>
-                </div>
-                <div className="rounded-xl bg-[#111412]/90 border border-white/[0.08] p-4 space-y-2">
-                  <div className="text-[11px] font-mono text-white/45">
-                    CRM & CALENDAR SYNC
-                  </div>
-                  <div className="text-sm font-medium text-white">
-                    HubSpot + Cal.com Updated
-                  </div>
-                  <div className="text-xs font-mono text-[#26b65a]">
-                    4.2x more viewings booked
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFlowStep(0)}
+                    className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] px-2.5 py-1 text-[11px] text-white/75 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    <span>Replay</span>
+                  </button>
                 </div>
               </div>
-            </div>
-          )}
 
-          {/* Stage 2: Emergency Triage */}
-          {activeIndex === 2 && (
-            <div
-              key="stage-emergency"
-              className="relative z-10 w-full max-w-2xl animate-enter-stagger space-y-4"
-            >
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="inline-flex items-center gap-2 text-amber-400">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
-                  HAZARD TRIAGE · TORONTO, CA
-                </span>
-                <span className="text-white/50">Sub-2s Dispatch</span>
+              {/* 3 Interactive Animated Steps */}
+              <div className="space-y-2.5">
+                {currentFlow.steps.map((step, sIdx) => {
+                  const isActive = flowStep === sIdx
+                  const isPassed = sIdx < flowStep
+                  const StageIcon = currentFlow.icon
+                  return (
+                    <button
+                      key={step.label}
+                      type="button"
+                      onClick={() => setFlowStep(sIdx)}
+                      className={`w-full text-left rounded-xl px-4 sm:px-5 py-3.5 border transition-all duration-300 flex items-center justify-between gap-4 cursor-pointer backdrop-blur-md ${
+                        isActive
+                          ? 'bg-[#131d16]/95 border-[#26b65a]/60 shadow-[0_0_28px_rgba(38,182,90,0.18)] scale-[1.01]'
+                          : isPassed
+                            ? 'bg-[#111512]/85 border-[#26b65a]/25'
+                            : 'bg-[#101210]/75 border-white/[0.07] hover:border-white/[0.14]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                            isActive
+                              ? 'bg-[#26b65a] text-white'
+                              : isPassed
+                                ? 'bg-[#26b65a]/20 text-[#26b65a]'
+                                : 'bg-white/[0.05] text-white/45'
+                          }`}
+                        >
+                          {sIdx === 0 ? (
+                            <PhoneCall className="w-4 h-4" />
+                          ) : sIdx === 2 ? (
+                            <Check className="w-4 h-4" />
+                          ) : (
+                            <StageIcon className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-sm font-medium text-white">
+                            {step.label}
+                          </div>
+                          <div className="text-xs text-white/60 mt-0.5 truncate">
+                            {step.detail}
+                          </div>
+                        </div>
+                      </div>
+
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-mono shrink-0 transition-colors ${
+                          isActive
+                            ? 'bg-[#26b65a] text-white font-semibold'
+                            : isPassed
+                              ? 'bg-[#26b65a]/15 text-[#26b65a]'
+                              : 'bg-white/[0.05] text-white/45'
+                        }`}
+                      >
+                        {step.status}
+                      </span>
+                    </button>
+                  )
+                })}
               </div>
 
-              <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-5 text-sm text-amber-100 leading-relaxed">
-                “Turn the main shutoff valve under the stairs clockwise until the
-                water stops—our on-call plumber is locked in for 25 minutes out.”
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 text-xs font-mono">
-                <div className="rounded-xl bg-[#111412]/90 border border-white/[0.08] p-3 text-center">
-                  <div className="text-white/45">Safety</div>
-                  <div className="text-[#26b65a] mt-1">Valve Shutoff ✓</div>
-                </div>
-                <div className="rounded-xl bg-[#111412]/90 border border-white/[0.08] p-3 text-center">
-                  <div className="text-white/45">Fee Agreed</div>
-                  <div className="text-white mt-1">$99 CAD</div>
-                </div>
-                <div className="rounded-xl bg-[#111412]/90 border border-white/[0.08] p-3 text-center">
-                  <div className="text-white/45">Cal.com</div>
-                  <div className="text-[#26b65a] mt-1">Committed 1.4s</div>
-                </div>
+              {/* Outcome Footer Bar */}
+              <div className="rounded-xl bg-black/50 border border-white/[0.07] px-4 py-2.5 flex items-center justify-between text-xs font-mono">
+                <span className="text-white/45">{currentFlow.outcomeLabel}</span>
+                <span className="text-[#26b65a]">{currentFlow.outcomeValue}</span>
               </div>
             </div>
           )}
 
-          {/* Stage 3: Live Across Industries — 6-card mini conversation grid matching screenshot */}
+          {/* Stage 3: Live Across Industries — 6-card mini conversation grid */}
           {activeIndex === 3 && (
             <div
               key="stage-all"
@@ -324,10 +406,13 @@ export function VoiceUseCasesSection() {
                 {MINI_CONVERSATION_CARDS.map((card) => (
                   <div
                     key={card.title}
-                    className="rounded-xl bg-[#0e120f]/85 border border-white/[0.1] p-4 backdrop-blur-md hover:border-[#26b65a]/45 transition-colors"
+                    className="rounded-xl bg-[#0e120f]/85 border border-white/[0.1] p-4 backdrop-blur-md hover:border-[#26b65a]/50 hover:-translate-y-0.5 transition-all duration-200"
                   >
-                    <div className="font-heading text-sm font-bold text-white mb-2.5">
-                      {card.title}
+                    <div className="flex items-center justify-between mb-2.5">
+                      <span className="font-heading text-sm font-bold text-white">
+                        {card.title}
+                      </span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#26b65a] animate-pulse-dot" />
                     </div>
                     <div className="rounded-lg bg-black/45 border border-white/[0.06] p-3 space-y-1 font-mono text-[11px] leading-relaxed">
                       {card.lines.map((line, lIdx) => (

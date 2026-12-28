@@ -114,10 +114,20 @@ const AUDIO_NOTE_BARS = [
   40, 62, 84, 50, 32, 46, 28,
 ]
 
+const formatAudioTime = (secs: number) => {
+  if (!Number.isFinite(secs) || secs < 0) return '00:00'
+  const total = Math.max(1, Math.round(secs))
+  const m = Math.floor(total / 60)
+  const s = total % 60
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+}
+
 export function HeroSection() {
   const [demoMode, setDemoMode] = useState<DemoMode>('call')
   const [industry, setIndustry] = useState<IndustryKey>('home')
   const [playingVoiceNote, setPlayingVoiceNote] = useState(false)
+  const [voiceNoteDuration, setVoiceNoteDuration] = useState<string | null>(null)
+  const [voiceNoteElapsed, setVoiceNoteElapsed] = useState<number | null>(null)
   const voiceNoteRef = useRef<HTMLAudioElement | null>(null)
 
   const stopVoiceNote = () => {
@@ -126,11 +136,28 @@ export function HeroSection() {
       voiceNoteRef.current = null
     }
     setPlayingVoiceNote(false)
+    setVoiceNoteElapsed(null)
   }
 
   useEffect(() => {
     stopVoiceNote()
-  }, [industry, demoMode])
+    setVoiceNoteDuration(null)
+    const probe = new Audio(`/audio/notes/${industry}.mp3`)
+    probe.preload = 'metadata'
+    const onMeta = () => {
+      if (Number.isFinite(probe.duration) && probe.duration > 0) {
+        setVoiceNoteDuration(formatAudioTime(probe.duration))
+      }
+    }
+    probe.addEventListener('loadedmetadata', onMeta)
+    return () => {
+      probe.removeEventListener('loadedmetadata', onMeta)
+    }
+  }, [industry])
+
+  useEffect(() => {
+    stopVoiceNote()
+  }, [demoMode])
 
   useEffect(() => {
     return () => {
@@ -148,11 +175,29 @@ export function HeroSection() {
     }
     stopVoiceNote()
     setPlayingVoiceNote(true)
+    setVoiceNoteElapsed(0)
     const audio = new Audio(`/audio/notes/${industry}.mp3`)
     voiceNoteRef.current = audio
-    audio.onended = () => setPlayingVoiceNote(false)
-    audio.onerror = () => setPlayingVoiceNote(false)
-    audio.play().catch(() => setPlayingVoiceNote(false))
+    audio.onloadedmetadata = () => {
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        setVoiceNoteDuration(formatAudioTime(audio.duration))
+      }
+    }
+    audio.ontimeupdate = () => {
+      setVoiceNoteElapsed(Math.floor(audio.currentTime))
+    }
+    audio.onended = () => {
+      setPlayingVoiceNote(false)
+      setVoiceNoteElapsed(null)
+    }
+    audio.onerror = () => {
+      setPlayingVoiceNote(false)
+      setVoiceNoteElapsed(null)
+    }
+    audio.play().catch(() => {
+      setPlayingVoiceNote(false)
+      setVoiceNoteElapsed(null)
+    })
   }
 
   const current = INDUSTRY_DEMOS[industry]
@@ -377,8 +422,10 @@ export function HeroSection() {
                         />
                       ))}
                     </div>
-                    <span className="text-[11px] font-mono text-white/90 ml-1">
-                      {current.voiceDuration}
+                    <span className="text-[11px] font-mono text-white/90 ml-1 tabular-nums">
+                      {playingVoiceNote && voiceNoteElapsed !== null
+                        ? `00:${String(voiceNoteElapsed).padStart(2, '0')}`
+                        : voiceNoteDuration ?? current.voiceDuration}
                     </span>
                   </div>
 

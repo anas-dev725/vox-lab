@@ -357,29 +357,48 @@ export function HeroSection() {
       <section
         id="ecosystem"
         aria-label="Powered by modern voice AI stack"
-        className="section-container py-12 sm:py-16 border-y border-white/[0.06]"
+        className="section-container py-12 sm:py-14"
       >
         <p className="text-center text-xs font-mono uppercase tracking-[0.16em] text-white/40 mb-8">
           Powered by industry-leading voice & automation tech
         </p>
-        <div className="flex flex-wrap items-center justify-center gap-x-8 sm:gap-x-12 gap-y-6 text-white/45">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:flex lg:flex-nowrap items-center justify-center justify-items-center gap-x-6 xl:gap-x-9 gap-y-5">
+          <div className="inline-flex items-center shrink-0 whitespace-nowrap opacity-60 hover:opacity-100 transition-opacity select-none">
+            <img
+              src="/logos/retell.svg"
+              alt="Retell AI"
+              className="h-5 w-auto brightness-0 invert"
+            />
+          </div>
+
           {[
-            'Retell AI',
-            'Vapi',
-            'ElevenLabs',
-            'Deepgram',
-            'Twilio',
-            'n8n',
-            'Cal.com',
-            'Supabase',
+            { name: 'Vapi', src: '/logos/vapi.svg', iconClass: 'h-5 w-5 rounded-[5px]' },
+            { name: 'ElevenLabs', src: '/logos/elevenlabs.svg', iconClass: 'h-4 w-4' },
+            { name: 'Deepgram', src: '/logos/deepgram.svg', iconClass: 'h-4 w-4' },
+            { name: 'Twilio', src: '/logos/twilio.svg', iconClass: 'h-4 w-4' },
+            { name: 'n8n', src: '/logos/n8n.svg', iconClass: 'h-4 w-4' },
           ].map((tech) => (
             <div
-              key={tech}
-              className="font-heading font-bold text-base sm:text-lg tracking-tight hover:text-white/85 transition-colors select-none"
+              key={tech.name}
+              className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap text-white opacity-60 hover:opacity-100 transition-opacity select-none"
             >
-              {tech}
+              <img src={tech.src} alt="" aria-hidden="true" className={tech.iconClass} />
+              <span className="font-heading font-semibold text-sm sm:text-[15px] tracking-tight">
+                {tech.name}
+              </span>
             </div>
           ))}
+
+          <div className="inline-flex items-center shrink-0 whitespace-nowrap opacity-60 hover:opacity-100 transition-opacity select-none">
+            <img src="/logos/caldotcom.svg" alt="Cal.com" className="h-14 w-auto" />
+          </div>
+
+          <div className="inline-flex items-center gap-2 shrink-0 whitespace-nowrap text-white opacity-60 hover:opacity-100 transition-opacity select-none">
+            <img src="/logos/supabase.svg" alt="" aria-hidden="true" className="h-4 w-4" />
+            <span className="font-heading font-semibold text-sm sm:text-[15px] tracking-tight">
+              Supabase
+            </span>
+          </div>
         </div>
       </section>
     </>

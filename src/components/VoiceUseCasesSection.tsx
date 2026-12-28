@@ -146,7 +146,7 @@ export function VoiceUseCasesSection() {
         </div>
 
         {/* Full-Width Rounded Showcase Stage with < > Arrows */}
-        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center px-11 py-7 sm:p-12">
+        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center px-10 py-8 sm:p-12">
           <div
             className="pointer-events-none absolute inset-0"
             style={{
@@ -416,7 +416,7 @@ export function VoiceUseCasesSection() {
                 ))}
               </div>
 
-              <div className="rounded-xl bg-[#26b65a]/10 border border-[#26b65a]/35 px-4 py-3 flex items-center justify-between text-xs">
+              <div className="rounded-xl bg-[#26b65a]/10 border border-[#26b65a]/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
                 <span className="text-white font-medium">
                   Arrival Window Queued: Wed · 10:00 AM – 12:00 PM
                 </span>

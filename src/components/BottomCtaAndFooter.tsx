@@ -165,16 +165,6 @@ export function BottomCtaAndFooter() {
                 </li>
                 <li>
                   <a
-                    href="https://muhammad-anas-ai-engineer.vercel.app/Muhammad-Anas-AI-Automation-Engineer.pdf"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="hover:text-white transition-colors"
-                  >
-                    Resume / CV
-                  </a>
-                </li>
-                <li>
-                  <a
                     href="mailto:anasmobin0@gmail.com"
                     className="hover:text-white transition-colors"
                   >
@@ -193,7 +183,7 @@ export function BottomCtaAndFooter() {
         target="_blank"
         rel="noreferrer"
         aria-label="Book a call with Vox Lab"
-        className="hidden sm:flex fixed bottom-5 right-5 z-50 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-[#0a0a0a]/90 border border-white/15 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.65)] items-center justify-center group hover:scale-105 transition-transform"
+        className="hidden xl:flex fixed bottom-5 right-5 z-50 w-20 h-20 rounded-full bg-[#0a0a0a]/90 border border-white/15 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.65)] items-center justify-center group hover:scale-105 transition-transform"
       >
         <svg
           viewBox="0 0 100 100"

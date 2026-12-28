@@ -193,9 +193,8 @@ export function UseCasesSection() {
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between gap-3 text-xs font-mono text-white/45">
-                      <span className="truncate">{project.stack.join(' · ')}</span>
-                      <span className="text-white/80 group-hover:text-[#26b65a] shrink-0">
+                    <div className="flex items-center justify-end text-xs font-mono">
+                      <span className="text-white/80 group-hover:text-[#26b65a] transition-colors shrink-0">
                         View Case Study →
                       </span>
                     </div>

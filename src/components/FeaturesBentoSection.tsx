@@ -174,29 +174,29 @@ export function FeaturesBentoSection() {
               </div>
 
               {/* Flowing 3D Stacked Notification Cards */}
-              <div className="relative z-10 h-[185px] mt-6 flex items-end justify-center">
+              <div className="relative z-10 h-[210px] sm:h-[195px] mt-6 flex items-end justify-center overflow-hidden">
                 {STACKED_NOTIFICATIONS.map((item, idx) => {
                   const layer = getCardLayer(idx)
                   const layerStyles =
                     layer === 0
-                      ? 'z-30 translate-y-0 scale-100 opacity-100 bg-[#1a1f1c]/95 border-white/[0.16] shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
+                      ? 'z-30 translate-y-0 scale-100 opacity-100 bg-[#1a1f1c] border-white/[0.16] shadow-[0_20px_50px_rgba(0,0,0,0.7)]'
                       : layer === 1
-                        ? 'z-20 -translate-y-7 scale-[0.93] opacity-65 bg-[#151916]/90 border-white/[0.08]'
-                        : 'z-10 -translate-y-14 scale-[0.86] opacity-35 bg-[#111412]/80 border-white/[0.05]'
+                        ? 'z-20 -translate-y-6 scale-[0.94] opacity-50 bg-[#151916] border-white/[0.08]'
+                        : 'z-10 -translate-y-12 scale-[0.88] opacity-25 bg-[#111412] border-white/[0.05]'
 
                   return (
                     <div
                       key={item.tag}
-                      className={`absolute inset-x-0 bottom-0 rounded-xl border p-4 sm:p-5 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.2,0,0,1)] ${layerStyles}`}
+                      className={`absolute inset-x-0 bottom-0 rounded-xl border p-4 sm:p-5 transition-all duration-500 ease-[cubic-bezier(0.2,0,0,1)] ${layerStyles}`}
                     >
                       <div className="flex items-center justify-between text-xs font-mono text-[#26b65a] mb-1.5">
                         <span>{item.tag}</span>
                         <span className="text-white/40">Just now</span>
                       </div>
-                      <p className="text-sm font-medium text-white leading-snug">
+                      <p className={`text-sm font-medium text-white leading-snug ${layer === 0 ? '' : 'opacity-0'}`}>
                         {item.title}
                       </p>
-                      <p className="text-xs text-white/55 mt-1">{item.sub}</p>
+                      <p className={`text-xs text-white/55 mt-1 ${layer === 0 ? '' : 'opacity-0'}`}>{item.sub}</p>
                     </div>
                   )
                 })}

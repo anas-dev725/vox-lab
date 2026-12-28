@@ -21,18 +21,21 @@ const INDUSTRY_DEMOS: Record<
     smsIncoming: string
     smsOutgoing2: string
     voiceDuration: string
+    threadLayout: 'vn-then-text' | 'text-then-vn' | 'vn-only'
   }
 > = {
   home: {
     label: 'Home Services',
-    liveBadge: 'UFOUND MECHANICAL · AUSTIN · <400MS',
+    liveBadge: 'SUMMIT MECHANICAL · AUSTIN · <400MS',
     callTranscript:
       '“Our closest HVAC tech is 11 minutes away. Would 10:00 AM to 12:00 PM tomorrow work?”',
     smsOutgoing1:
-      'Hi! Your HVAC diagnostic is booked for tomorrow, 10:00 AM – 12:00 PM at 2410 S Congress Ave.',
-    smsIncoming: 'Awesome, thank you! Will the tech text before arriving?',
-    smsOutgoing2: 'Yes — you’ll get an automated text 15 mins before arrival.',
+      'Hi! Your HVAC diagnostic is booked for tomorrow, 10:00 AM - 12:00 PM at 2410 S Congress Ave.',
+    smsIncoming: 'Also, will the tech text before arriving?',
+    smsOutgoing2:
+      "Yes, leaving the side gate unlocked works great. You'll also get an automated text 15 mins before arrival.",
     voiceDuration: '00:05',
+    threadLayout: 'vn-then-text',
   },
   restaurant: {
     label: 'Restaurant',
@@ -41,31 +44,37 @@ const INDUSTRY_DEMOS: Record<
       '“We have a quiet corner table for 4 at 7:30 PM tonight. Shall I confirm it for you?”',
     smsOutgoing1:
       'Table for 4 confirmed tonight at 7:30 PM at Sonder Copenhagen. Reply if you need directions!',
-    smsIncoming: 'Perfect, thank you! Any parking nearby?',
-    smsOutgoing2: 'Yes, underground parking is 2 mins away on Bredgade 42.',
+    smsIncoming: 'Is there any parking nearby?',
+    smsOutgoing2:
+      'Underground parking is 2 mins away on Bredgade 42, and we noted the gluten-free menu for tonight!',
     voiceDuration: '00:04',
+    threadLayout: 'text-then-vn',
   },
   emergency: {
     label: 'Emergency',
     liveBadge: 'APEX DISPATCH · TORONTO · <2S BOOKING',
     callTranscript:
-      '“Shut off the main water valve under the stairs first—our emergency plumber is locked in.”',
+      '“Shut off the main water valve under the stairs first. Our emergency plumber is locked in.”',
     smsOutgoing1:
       'Emergency plumber dispatched to your address. Main valve shutoff confirmed. ETA: 25 mins.',
-    smsIncoming: 'Got the valve closed, water stopped! Thank you.',
-    smsOutgoing2: 'Great job. Our technician will call when 5 minutes out.',
+    smsIncoming: '',
+    smsOutgoing2:
+      "Glad the water stopped! Our technician is on the way and will call when he's 5 minutes out.",
     voiceDuration: '00:06',
+    threadLayout: 'vn-only',
   },
   realestate: {
     label: 'Real Estate',
     liveBadge: 'NORDIC LIVING · DUBAI · EN / AR / HI',
     callTranscript:
-      '“I’ve matched 3 waterfront 2-bedroom apartments in your budget—want to view tomorrow at 4 PM?”',
+      '“I’ve matched 3 waterfront 2-bedroom apartments in your budget. Want to view tomorrow at 4 PM?”',
     smsOutgoing1:
       'Your Marina viewing with Nordic Living is confirmed for tomorrow at 4:00 PM.',
-    smsIncoming: 'Thank you! Looking forward to seeing all three units.',
-    smsOutgoing2: 'Sent the building pin and advisor contact to your calendar.',
+    smsIncoming: 'Where should I meet the advisor?',
+    smsOutgoing2:
+      'Sent the building pin and advisor contact to your calendar, along with all 3 floor plans!',
     voiceDuration: '00:04',
+    threadLayout: 'text-then-vn',
   },
   healthcare: {
     label: 'Medical Clinic',
@@ -74,20 +83,25 @@ const INDUSTRY_DEMOS: Record<
       '“Dr. Patel has an opening tomorrow at 9:30 AM. I can reserve that visit for you now.”',
     smsOutgoing1:
       'Appointment confirmed with Dr. Patel tomorrow at 9:30 AM at Northside Family Health.',
-    smsIncoming: 'Thanks! Do I need to bring anything?',
-    smsOutgoing2: 'Just your photo ID and insurance card 10 minutes prior.',
+    smsIncoming: '',
+    smsOutgoing2:
+      'Yes, please bring your previous lab results along with your photo ID and insurance card 10 mins prior.',
     voiceDuration: '00:04',
+    threadLayout: 'vn-only',
   },
 }
 
 const WAVE_BARS = Array.from({ length: 44 }, (_, i) => {
   const center = 21.5
   const dist = Math.abs(i - center) / center
-  const baseHeight = Math.max(18, Math.round((1 - dist * 0.72) * 92 + ((i * 19) % 24)))
+  const baseHeight = Math.min(
+    96,
+    Math.max(16, Math.round((1 - dist * 0.72) * 78 + ((i * 19) % 18)))
+  )
   const color =
-    i % 7 === 0
-      ? 'bg-amber-300/90'
-      : i % 3 === 0
+    i % 5 === 0
+      ? 'bg-emerald-400/90'
+      : i % 2 === 0
         ? 'bg-[#26b65a]'
         : 'bg-white/85'
   const dur = `${(0.9 + ((i * 7) % 10) * 0.08).toFixed(2)}s`
@@ -149,9 +163,21 @@ export function HeroSection() {
         aria-label="Vox Lab hero"
         className="relative overflow-hidden pt-6 sm:pt-10 pb-16 sm:pb-24"
       >
-        {/* Background Grid + Intense Emerald Radial Glow */}
+        {/* Background Grid + Intense Emerald Radial Glow synced to live voice */}
+        <style>{`
+          @keyframes voxGlowSync {
+            0%, 100% { opacity: 0.52; transform: scale(0.96); }
+            50% { opacity: 0.9; transform: scale(1.03); }
+          }
+        `}</style>
         <div className="pointer-events-none absolute inset-0 hero-grid-bg" />
-        <div className="pointer-events-none absolute inset-x-0 top-[140px] bottom-[-80px] hero-radial-glow opacity-75 animate-gradient-shift" />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[140px] bottom-[-80px] hero-radial-glow"
+          style={{
+            animation: demoMode === 'call' ? 'voxGlowSync 2.6s ease-in-out infinite' : undefined,
+            opacity: demoMode === 'call' ? undefined : 0.45,
+          }}
+        />
 
         {/* 4 Rotated Line-Art Mascots at opacity-[0.18] */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -259,16 +285,31 @@ export function HeroSection() {
 
             <div className="relative rounded-2xl border border-white/[0.1] bg-[#0a0a0a]/80 backdrop-blur-xl shadow-[0_24px_80px_rgba(0,0,0,0.65)] overflow-hidden min-h-[340px] sm:min-h-[370px] flex flex-col justify-between p-5 sm:p-8">
               {demoMode === 'call' ? (
-                <div className="flex-1 flex flex-col items-center justify-center gap-6">
+                <div className="relative flex-1 flex flex-col items-center justify-center gap-6">
+                  {/* Voice-synced inner emerald aura */}
+                  <div
+                    className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                    aria-hidden="true"
+                  >
+                    <div
+                      className="w-72 h-28 rounded-full blur-2xl"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(38,182,90,0.34) 0%, rgba(38,182,90,0.12) 48%, transparent 75%)',
+                        animation: 'voxGlowSync 2.6s ease-in-out infinite',
+                      }}
+                    />
+                  </div>
+
                   {/* Live Call Pill */}
-                  <div className="inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/[0.08] px-3.5 py-1.5 text-xs font-mono text-white/80">
+                  <div className="relative z-10 inline-flex items-center gap-2 rounded-full bg-white/[0.05] border border-white/[0.08] px-3.5 py-1.5 text-xs font-mono text-white/80">
                     <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
                     <span>{current.liveBadge}</span>
                   </div>
 
                   {/* Animated Multi-bar Waveform */}
                   <div
-                    className="relative flex items-center justify-center gap-[3px] sm:gap-[5px] h-36 sm:h-44 w-full max-w-lg px-2"
+                    className="relative z-10 flex items-center justify-center gap-[3px] sm:gap-[5px] h-24 sm:h-28 w-full max-w-lg px-2"
                     aria-label="Animated voice call waveform"
                   >
                     {WAVE_BARS.map((bar, idx) => (
@@ -289,7 +330,7 @@ export function HeroSection() {
                   </div>
 
                   {/* Live Transcript Caption */}
-                  <p className="text-xs sm:text-sm text-white/70 font-mono max-w-lg">
+                  <p className="relative z-10 text-xs sm:text-sm text-white/70 font-mono max-w-lg">
                     {current.callTranscript}
                   </p>
                 </div>
@@ -302,6 +343,12 @@ export function HeroSection() {
                   <div className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2.5 text-[13px] sm:text-sm text-white leading-snug shadow-sm">
                     {current.smsOutgoing1}
                   </div>
+
+                  {current.threadLayout === 'text-then-vn' && current.smsIncoming && (
+                    <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
+                      {current.smsIncoming}
+                    </div>
+                  )}
 
                   <div className="self-start flex items-center gap-3 rounded-2xl rounded-bl-sm bg-[#0b84fe] px-3.5 py-2.5 text-white shadow-sm">
                     <button
@@ -335,9 +382,11 @@ export function HeroSection() {
                     </span>
                   </div>
 
-                  <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
-                    {current.smsIncoming}
-                  </div>
+                  {current.threadLayout === 'vn-then-text' && current.smsIncoming && (
+                    <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
+                      {current.smsIncoming}
+                    </div>
+                  )}
 
                   <div className="self-end max-w-[82%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2 text-[13px] sm:text-sm text-white">
                     {current.smsOutgoing2}

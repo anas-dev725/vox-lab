@@ -41,14 +41,14 @@ const SCENARIOS: Record<WalkthroughKey, WalkthroughScenario> = {
   dispatch: {
     id: 'dispatch',
     tabLabel: 'Home Services',
-    company: 'Ufound Mechanical · Austin',
+    company: 'Summit Mechanical · Austin',
     agentName: 'ALEX',
     callerLabel: 'HOMEOWNER',
     stack: 'Retell AI · Make.com · OSRM',
     turns: [
       {
         speaker: 'agent',
-        text: 'Thanks for calling Ufound Mechanical in Austin! This is Alex. What can we help you with today?',
+        text: 'Thanks for calling Summit Mechanical in Austin! This is Alex. What can we help you with today?',
         actionTitle: 'Listening to the homeowner...',
         actionDetail: 'Streaming audio · Sub-400ms response ready',
         stage: 'listening',

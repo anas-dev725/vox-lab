@@ -17,7 +17,7 @@ interface FeaturedCaseStudy {
 const FEATURED_CASES: FeaturedCaseStudy[] = [
   {
     industry: 'Home Services',
-    location: 'Austin, TX · Ufound Mechanical',
+    location: 'Austin, TX · Summit Mechanical',
     title: 'Inbound Dispatch Voice Agent',
     description:
       'Picks up every service call in under 400ms, diagnoses HVAC, plumbing, or electrical issues, checks technician road drive times, and queues verified dispatch slots.',

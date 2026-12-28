@@ -14,7 +14,7 @@ import { RobotPhoneIcon } from './IconsAndMascots'
 
 const STACKED_NOTIFICATIONS = [
   {
-    tag: 'Ufound Mechanical · Austin',
+    tag: 'Summit Mechanical · Austin',
     title: 'Your HVAC diagnostic is locked for Wed 10:00 AM.',
     sub: 'Technician is 11.4 min away · SMS sent automatically.',
   },

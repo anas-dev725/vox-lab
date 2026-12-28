@@ -242,7 +242,7 @@ export function VoiceUseCasesSection() {
                   {selectedSlot === 1 &&
                     'Appointment confirmed with Dr. Patel for Tomorrow at 9:30 AM at Northside Family Health. Please bring your photo ID.'}
                   {selectedSlot === 2 &&
-                    'Your HVAC diagnostic with Ufound Mechanical is booked for Wed 10:00 AM–12:00 PM. You’ll get a text 15 mins before arrival.'}
+                    'Your HVAC diagnostic with Summit Mechanical is booked for Wed 10:00 AM–12:00 PM. You’ll get a text 15 mins before arrival.'}
                 </div>
 
                 <div className="flex items-center justify-between text-[11px] font-mono text-white/50">

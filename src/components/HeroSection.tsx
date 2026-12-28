@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Pause, Phone, Play, MessageSquare } from 'lucide-react'
 import {
   MascotHappy,
@@ -104,6 +104,42 @@ export function HeroSection() {
   const [demoMode, setDemoMode] = useState<DemoMode>('call')
   const [industry, setIndustry] = useState<IndustryKey>('home')
   const [playingVoiceNote, setPlayingVoiceNote] = useState(false)
+  const voiceNoteRef = useRef<HTMLAudioElement | null>(null)
+
+  const stopVoiceNote = () => {
+    if (voiceNoteRef.current) {
+      voiceNoteRef.current.pause()
+      voiceNoteRef.current = null
+    }
+    setPlayingVoiceNote(false)
+  }
+
+  useEffect(() => {
+    stopVoiceNote()
+  }, [industry, demoMode])
+
+  useEffect(() => {
+    return () => {
+      if (voiceNoteRef.current) {
+        voiceNoteRef.current.pause()
+        voiceNoteRef.current = null
+      }
+    }
+  }, [])
+
+  const handleToggleVoiceNote = () => {
+    if (playingVoiceNote) {
+      stopVoiceNote()
+      return
+    }
+    stopVoiceNote()
+    setPlayingVoiceNote(true)
+    const audio = new Audio(`/audio/notes/${industry}.mp3`)
+    voiceNoteRef.current = audio
+    audio.onended = () => setPlayingVoiceNote(false)
+    audio.onerror = () => setPlayingVoiceNote(false)
+    audio.play().catch(() => setPlayingVoiceNote(false))
+  }
 
   const current = INDUSTRY_DEMOS[industry]
 
@@ -260,7 +296,7 @@ export function HeroSection() {
               ) : (
                 <div className="flex-1 flex flex-col justify-between gap-3 text-left max-w-md mx-auto w-full">
                   <div className="text-center text-[11px] font-mono text-white/40">
-                    Post-Call SMS · {current.label}
+                    Post-Call Follow-Up · {current.label}
                   </div>
 
                   <div className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2.5 text-[13px] sm:text-sm text-white leading-snug shadow-sm">
@@ -270,7 +306,7 @@ export function HeroSection() {
                   <div className="self-start flex items-center gap-3 rounded-2xl rounded-bl-sm bg-[#0b84fe] px-3.5 py-2.5 text-white shadow-sm">
                     <button
                       type="button"
-                      onClick={() => setPlayingVoiceNote((v) => !v)}
+                      onClick={handleToggleVoiceNote}
                       aria-label={playingVoiceNote ? 'Pause voice note' : 'Play voice note'}
                       className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                     >

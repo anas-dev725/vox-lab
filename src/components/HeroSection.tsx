@@ -128,6 +128,7 @@ export function HeroSection() {
   const [playingVoiceNote, setPlayingVoiceNote] = useState(false)
   const [voiceNoteDuration, setVoiceNoteDuration] = useState<string | null>(null)
   const [voiceNoteElapsed, setVoiceNoteElapsed] = useState<number | null>(null)
+  const [msgStep, setMsgStep] = useState(1)
   const voiceNoteRef = useRef<HTMLAudioElement | null>(null)
 
   const stopVoiceNote = () => {
@@ -158,6 +159,29 @@ export function HeroSection() {
   useEffect(() => {
     stopVoiceNote()
   }, [demoMode])
+
+  useEffect(() => {
+    if (demoMode !== 'message') {
+      setMsgStep(1)
+      return
+    }
+    setMsgStep(1)
+    const layout = INDUSTRY_DEMOS[industry].threadLayout
+    const timers: ReturnType<typeof setTimeout>[] =
+      layout === 'vn-only'
+        ? [
+            setTimeout(() => setMsgStep(2), 450),
+            setTimeout(() => setMsgStep(3), 1050),
+            setTimeout(() => setMsgStep(4), 1750),
+          ]
+        : [
+            setTimeout(() => setMsgStep(2), 450),
+            setTimeout(() => setMsgStep(3), 1050),
+            setTimeout(() => setMsgStep(4), 1650),
+            setTimeout(() => setMsgStep(5), 2300),
+          ]
+    return () => timers.forEach(clearTimeout)
+  }, [industry, demoMode])
 
   useEffect(() => {
     return () => {
@@ -380,64 +404,109 @@ export function HeroSection() {
                   </p>
                 </div>
               ) : (
-                <div className="flex-1 flex flex-col justify-between gap-3 text-left max-w-md mx-auto w-full">
-                  <div className="text-center text-[11px] font-mono text-white/40">
+                <div
+                  key={`thread-${industry}`}
+                  className="flex-1 flex flex-col justify-start gap-3 text-left max-w-md mx-auto w-full"
+                >
+                  <div className="text-center text-[11px] font-mono text-white/40 mb-1">
                     Post-Call Follow-Up · {current.label}
                   </div>
 
-                  <div className="self-end max-w-[85%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2.5 text-[13px] sm:text-sm text-white leading-snug shadow-sm">
-                    {current.smsOutgoing1}
-                  </div>
-
-                  {current.threadLayout === 'text-then-vn' && current.smsIncoming && (
-                    <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
-                      {current.smsIncoming}
+                  {msgStep >= 1 && (
+                    <div className="animate-enter-stagger self-end max-w-[85%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2.5 text-[13px] sm:text-sm text-white leading-snug shadow-sm">
+                      {current.smsOutgoing1}
                     </div>
                   )}
 
-                  <div className="self-start flex items-center gap-3 rounded-2xl rounded-bl-sm bg-[#0b84fe] px-3.5 py-2.5 text-white shadow-sm">
-                    <button
-                      type="button"
-                      onClick={handleToggleVoiceNote}
-                      aria-label={playingVoiceNote ? 'Pause voice note' : 'Play voice note'}
-                      className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                  {current.threadLayout === 'text-then-vn' && msgStep === 2 && (
+                    <div
+                      aria-label="Customer typing"
+                      className="animate-enter-stagger self-start inline-flex items-center gap-1 rounded-2xl rounded-bl-sm bg-[#0b84fe]/85 px-4 py-3 text-white shadow-sm"
                     >
-                      {playingVoiceNote ? (
-                        <Pause className="w-3.5 h-3.5 fill-white" />
-                      ) : (
-                        <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
-                      )}
-                    </button>
-                    <div className="flex items-center gap-[2px] h-7">
-                      {AUDIO_NOTE_BARS.map((h, idx) => (
-                        <span
-                          key={idx}
-                          className={`w-[2.5px] rounded-full bg-white/90 ${
-                            playingVoiceNote ? 'animate-waveform' : ''
-                          }`}
-                          style={{
-                            height: `${h}%`,
-                            animationDelay: `${idx * 0.05}s`,
-                          }}
-                        />
-                      ))}
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
-                    <span className="text-[11px] font-mono text-white/90 ml-1 tabular-nums">
-                      {playingVoiceNote && voiceNoteElapsed !== null
-                        ? `00:${String(voiceNoteElapsed).padStart(2, '0')}`
-                        : voiceNoteDuration ?? current.voiceDuration}
-                    </span>
-                  </div>
+                  )}
 
-                  {current.threadLayout === 'vn-then-text' && current.smsIncoming && (
-                    <div className="self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
+                  {current.threadLayout === 'text-then-vn' && current.smsIncoming && msgStep >= 3 && (
+                    <div className="animate-enter-stagger self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
                       {current.smsIncoming}
                     </div>
                   )}
 
-                  <div className="self-end max-w-[82%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2 text-[13px] sm:text-sm text-white">
-                    {current.smsOutgoing2}
-                  </div>
+                  {current.threadLayout === 'vn-only' && msgStep === 2 && (
+                    <div
+                      aria-label="Customer typing"
+                      className="animate-enter-stagger self-start inline-flex items-center gap-1 rounded-2xl rounded-bl-sm bg-[#0b84fe]/85 px-4 py-3 text-white shadow-sm"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  )}
+
+                  {((current.threadLayout === 'text-then-vn' && msgStep >= 4) ||
+                    (current.threadLayout === 'vn-then-text' && msgStep >= 2) ||
+                    (current.threadLayout === 'vn-only' && msgStep >= 3)) && (
+                    <div className="animate-enter-stagger self-start flex items-center gap-3 rounded-2xl rounded-bl-sm bg-[#0b84fe] px-3.5 py-2.5 text-white shadow-sm">
+                      <button
+                        type="button"
+                        onClick={handleToggleVoiceNote}
+                        aria-label={playingVoiceNote ? 'Pause voice note' : 'Play voice note'}
+                        className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                      >
+                        {playingVoiceNote ? (
+                          <Pause className="w-3.5 h-3.5 fill-white" />
+                        ) : (
+                          <Play className="w-3.5 h-3.5 fill-white ml-0.5" />
+                        )}
+                      </button>
+                      <div className="flex items-center gap-[2px] h-7">
+                        {AUDIO_NOTE_BARS.map((h, idx) => (
+                          <span
+                            key={idx}
+                            className={`w-[2.5px] rounded-full bg-white/90 ${
+                              playingVoiceNote ? 'animate-waveform' : ''
+                            }`}
+                            style={{
+                              height: `${h}%`,
+                              animationDelay: `${idx * 0.05}s`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[11px] font-mono text-white/90 ml-1 tabular-nums">
+                        {playingVoiceNote && voiceNoteElapsed !== null
+                          ? `00:${String(voiceNoteElapsed).padStart(2, '0')}`
+                          : voiceNoteDuration ?? current.voiceDuration}
+                      </span>
+                    </div>
+                  )}
+
+                  {current.threadLayout === 'vn-then-text' && msgStep === 3 && (
+                    <div
+                      aria-label="Customer typing"
+                      className="animate-enter-stagger self-start inline-flex items-center gap-1 rounded-2xl rounded-bl-sm bg-[#0b84fe]/85 px-4 py-3 text-white shadow-sm"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 rounded-full bg-white/90 animate-bounce" style={{ animationDelay: '300ms' }} />
+                    </div>
+                  )}
+
+                  {current.threadLayout === 'vn-then-text' && current.smsIncoming && msgStep >= 4 && (
+                    <div className="animate-enter-stagger self-start max-w-[80%] rounded-2xl rounded-bl-sm bg-[#0b84fe] px-4 py-2 text-[13px] sm:text-sm text-white">
+                      {current.smsIncoming}
+                    </div>
+                  )}
+
+                  {((current.threadLayout === 'vn-only' && msgStep >= 4) ||
+                    (current.threadLayout !== 'vn-only' && msgStep >= 5)) && (
+                    <div className="animate-enter-stagger self-end max-w-[82%] rounded-2xl rounded-br-sm bg-[#26b65a] px-4 py-2 text-[13px] sm:text-sm text-white shadow-sm">
+                      {current.smsOutgoing2}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

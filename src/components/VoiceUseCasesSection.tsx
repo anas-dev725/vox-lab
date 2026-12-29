@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+import React, { useRef, useState } from 'react'
 import {
   AlertTriangle,
   ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
   Megaphone,
   MessageSquare,
   RotateCcw,
@@ -116,6 +118,34 @@ export function VoiceUseCasesSection({
   onNavigate?: (path: string) => void
 }) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [mobileIndex, setMobileIndex] = useState(0)
+  const carouselRef = useRef<HTMLDivElement | null>(null)
+
+  const scrollToMobileCard = (idx: number) => {
+    const clamped = Math.max(0, Math.min(MOMENTS.length - 1, idx))
+    setMobileIndex(clamped)
+    const el = carouselRef.current
+    if (!el) return
+    const child = el.children[clamped] as HTMLElement | undefined
+    if (child) {
+      el.scrollTo({
+        left: child.offsetLeft - 16,
+        behavior: 'smooth',
+      })
+    }
+  }
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current
+    if (!el) return
+    const first = el.children[0] as HTMLElement | undefined
+    if (!first) return
+    const step = first.offsetWidth + 12
+    if (step > 0) {
+      const idx = Math.round(el.scrollLeft / step)
+      setMobileIndex(Math.max(0, Math.min(MOMENTS.length - 1, idx)))
+    }
+  }
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -147,6 +177,8 @@ export function VoiceUseCasesSection({
       {/* Desktop: 1+4 Expanding Accordion | Mobile: Horizontal Snap Carousel */}
       <Reveal delayMs={100}>
         <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
           role="tablist"
           aria-label="Moments in a customer call lifecycle"
           className="flex md:gap-[10px] gap-3 md:h-[480px] overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -285,6 +317,45 @@ export function VoiceUseCasesSection({
               </div>
             )
           })}
+        </div>
+
+        {/* Mobile-only Swipe Controls: < • • • • • > */}
+        <div className="flex md:hidden items-center justify-center gap-4 mt-2">
+          <button
+            type="button"
+            onClick={() => scrollToMobileCard(mobileIndex - 1)}
+            disabled={mobileIndex === 0}
+            aria-label="Previous moment"
+            className="w-9 h-9 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-30 flex items-center justify-center text-white/80 transition-colors cursor-pointer disabled:cursor-default"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="flex items-center gap-2">
+            {MOMENTS.map((m, idx) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => scrollToMobileCard(idx)}
+                aria-label={`Go to ${m.label}`}
+                className={`h-2 rounded-full transition-all cursor-pointer ${
+                  idx === mobileIndex
+                    ? 'w-6 bg-[#26b65a]'
+                    : 'w-2 bg-white/25 hover:bg-white/40'
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => scrollToMobileCard(mobileIndex + 1)}
+            disabled={mobileIndex === MOMENTS.length - 1}
+            aria-label="Next moment"
+            className="w-9 h-9 rounded-full border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] disabled:opacity-30 flex items-center justify-center text-white/80 transition-colors cursor-pointer disabled:cursor-default"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
         </div>
       </Reveal>
     </section>

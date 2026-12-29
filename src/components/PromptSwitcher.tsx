@@ -8,8 +8,8 @@ const CONNECT_TARGETS: Record<
   { label: string; href: string }
 > = {
   CAL: {
-    label: 'Calendly',
-    href: 'https://calendly.com/anasmobin0/30min',
+    label: 'Cal.com',
+    href: 'https://cal.com/anas-dev26/30min?overlayCalendar=true',
   },
   WA: {
     label: 'WhatsApp',

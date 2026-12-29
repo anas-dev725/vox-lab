@@ -3,7 +3,13 @@ import { ArrowRight } from 'lucide-react'
 import { RobotPhoneIcon, VoxLabLogo } from './IconsAndMascots'
 import { PromptSwitcher } from './PromptSwitcher'
 
-export function BottomCtaAndFooter() {
+export function BottomCtaAndFooter({ onNavigate }: { onNavigate?: (path: string) => void }) {
+  const goToDemo = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!onNavigate) return
+    e.preventDefault()
+    onNavigate('/demo')
+  }
+
   return (
     <>
       {/* Bottom CTA Card */}
@@ -28,9 +34,8 @@ export function BottomCtaAndFooter() {
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
             <a
-              href="https://calendly.com/anasmobin0/30min"
-              target="_blank"
-              rel="noreferrer"
+              href="/demo"
+              onClick={goToDemo}
               className="group btn-primary-glow inline-flex items-center gap-2 rounded-full min-h-12 px-6 py-3 font-heading text-[15px] font-bold tracking-[-0.01em]"
             >
               <span>Book a 30-Min Call</span>
@@ -145,9 +150,8 @@ export function BottomCtaAndFooter() {
               <ul className="space-y-2.5 text-white/50 text-xs sm:text-[13px]">
                 <li>
                   <a
-                    href="https://calendly.com/anasmobin0/30min"
-                    target="_blank"
-                    rel="noreferrer"
+                    href="/demo"
+                    onClick={goToDemo}
                     className="hover:text-white transition-colors"
                   >
                     Book a Call
@@ -179,9 +183,8 @@ export function BottomCtaAndFooter() {
 
       {/* Floating Bottom-Right Rotating Badge: BOOK A CALL • VOX LAB */}
       <a
-        href="https://calendly.com/anasmobin0/30min"
-        target="_blank"
-        rel="noreferrer"
+        href="/demo"
+        onClick={goToDemo}
         aria-label="Book a call with Vox Lab"
         className="hidden xl:flex fixed bottom-5 right-5 z-50 w-20 h-20 rounded-full bg-[#0a0a0a]/90 border border-white/15 backdrop-blur-md shadow-[0_12px_36px_rgba(0,0,0,0.65)] items-center justify-center group hover:scale-105 transition-transform"
       >

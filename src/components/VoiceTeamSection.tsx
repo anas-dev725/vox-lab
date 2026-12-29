@@ -258,7 +258,7 @@ function MascotAvatar({ id, isSpeaking }: { id: string; isSpeaking: boolean }) {
   )
 }
 
-export function VoiceTeamSection() {
+export function VoiceTeamSection({ onNavigate }: { onNavigate?: (path: string) => void }) {
   const [playingId, setPlayingId] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
@@ -451,9 +451,12 @@ export function VoiceTeamSection() {
             </div>
 
             <a
-              href="https://calendly.com/anasmobin0/30min"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="/demo"
+              onClick={(e) => {
+                if (!onNavigate) return
+                e.preventDefault()
+                onNavigate('/demo')
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#26b65a] hover:bg-[#22a350] text-black font-semibold text-sm px-6 py-3 transition-colors shrink-0"
             >
               <span>Get a Custom Agent</span>

@@ -1,9 +1,21 @@
 import React, { useState } from 'react'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { VoxLabLogo } from './IconsAndMascots'
 
-export function AnnouncementAndHeader() {
+export function AnnouncementAndHeader({
+  onNavigate,
+  isDemoPage = false,
+}: {
+  onNavigate?: (path: string) => void
+  isDemoPage?: boolean
+}) {
   const [dismissed, setDismissed] = useState(false)
+
+  const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!onNavigate) return
+    e.preventDefault()
+    onNavigate(path)
+  }
 
   return (
     <div className="relative z-50">
@@ -13,15 +25,16 @@ export function AnnouncementAndHeader() {
             <span className="font-medium text-white/90 text-center">
               7 Live AI Voice Agents Built for Real Businesses
             </span>
-            <a
-              href="https://calendly.com/anasmobin0/30min"
-              target="_blank"
-              rel="noreferrer"
-              className="group inline-flex items-center gap-1 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/85 transition-colors whitespace-nowrap shrink-0"
-            >
-              <span>Book a Call</span>
-              <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
-            </a>
+            {!isDemoPage && (
+              <a
+                href="/demo"
+                onClick={(e) => handleNav(e, '/demo')}
+                className="group inline-flex items-center gap-1 rounded-full bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white/85 transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Book a Call</span>
+                <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+              </a>
+            )}
           </div>
           <button
             type="button"
@@ -36,19 +49,29 @@ export function AnnouncementAndHeader() {
 
       <header className="w-full py-5 sm:py-6">
         <div className="section-container flex items-center justify-between">
-          <a href="#" className="focus:outline-none">
+          <a href="/" onClick={(e) => handleNav(e, '/')} className="focus:outline-none">
             <VoxLabLogo />
           </a>
 
-          <a
-            href="https://calendly.com/anasmobin0/30min"
-            target="_blank"
-            rel="noreferrer"
-            className="group btn-primary-glow inline-flex items-center gap-2 rounded-full min-h-11 px-5 py-2.5 font-heading text-[14px] font-bold tracking-[-0.01em]"
-          >
-            <span>Book a Call</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-          </a>
+          {isDemoPage ? (
+            <a
+              href="/"
+              onClick={(e) => handleNav(e, '/')}
+              className="group inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.05] hover:bg-white/[0.1] min-h-11 px-5 py-2.5 font-heading text-[14px] font-semibold text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
+              <span>Back to Vox Lab</span>
+            </a>
+          ) : (
+            <a
+              href="/demo"
+              onClick={(e) => handleNav(e, '/demo')}
+              className="group btn-primary-glow inline-flex items-center gap-2 rounded-full min-h-11 px-5 py-2.5 font-heading text-[14px] font-bold tracking-[-0.01em]"
+            >
+              <span>Book a Call</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+            </a>
+          )}
         </div>
       </header>
     </div>

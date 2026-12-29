@@ -38,10 +38,10 @@ export default function App() {
       <AnnouncementAndHeader onNavigate={navigate} />
       <main>
         <HeroSection />
-        <LiveAgentWalkthrough />
+        <VoiceUseCasesSection onNavigate={navigate} />
         <FeaturesBentoSection />
-        <VoiceUseCasesSection />
         <VoiceTeamSection onNavigate={navigate} />
+        <LiveAgentWalkthrough />
         <UseCasesSection />
         <FaqSection />
         <BottomCtaAndFooter onNavigate={navigate} />

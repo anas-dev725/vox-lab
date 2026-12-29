@@ -1,478 +1,290 @@
 import React, { useState } from 'react'
 import {
-  CalendarCheck,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Flame,
-  MapPin,
+  AlertTriangle,
+  ArrowUpRight,
+  Megaphone,
   MessageSquare,
-  PhoneCall,
+  RotateCcw,
+  UserRound,
 } from 'lucide-react'
 import { Reveal } from './Reveal'
 
-const TABS = [
-  {
-    id: 'booking',
-    title: 'Appointment Booking',
-    desc: 'Checks live calendars, locks slots, and texts confirmations.',
-  },
-  {
-    id: 'qualification',
-    title: 'Lead Qualification',
-    desc: 'Calls new leads in <1s, qualifies intent, and updates your CRM.',
-  },
-  {
-    id: 'dispatch',
-    title: 'Dispatch Agent',
-    desc: 'Diagnoses trade issues, checks drive times, and queues technicians.',
-  },
-  {
-    id: 'all-agents',
-    title: 'Live Across Industries',
-    desc: 'Your agents are live 24/7. Calls in, bookings and SMS out.',
-  },
-] as const
+interface MomentItem {
+  id: string
+  label: string
+  eyebrow: string
+  title: string
+  description: string
+  ctaLabel: string
+  ctaHref: string
+  image: string
+  asks: [string, string, string]
+  icon: React.ComponentType<{ className?: string }>
+}
 
-const INDUSTRY_CARDS = [
+const MOMENTS: MomentItem[] = [
   {
-    industry: 'Home Services',
-    metric: '<400ms',
-    title: 'HVAC Dispatch Agent',
-    caller: '“AC is blowing warm air at 2410 S Congress.”',
-    agent: '“Tech is 11.4 mins away—locked Wed 10AM–12PM.”',
-    outcome: 'Slot Queued',
+    id: 'first-question',
+    label: 'First-time caller',
+    eyebrow: 'Answer · Check · Book',
+    title: 'Answered in under a second, in their language',
+    description:
+      'Your AI picks up 24/7, checks live calendar availability, and locks the booking before they call a competitor.',
+    ctaLabel: 'Hear live voices',
+    ctaHref: '#ai-team',
+    image: '/images/moments/moment-1.jpg',
+    asks: [
+      'Do you have a table for 4 tonight?',
+      'Can I book an AC check tomorrow?',
+      'Are you open on Sunday?',
+    ],
+    icon: MessageSquare,
   },
   {
-    industry: 'Hospitality',
-    metric: 'DA / EN',
-    title: 'Restaurant Receptionist',
-    caller: '“Do you have a table for 4 tonight at 7:30?”',
-    agent: '“Table #12 confirmed! Sent parking map via SMS.”',
-    outcome: 'Table Booked',
+    id: 'urgent',
+    label: 'Urgent or upset',
+    eyebrow: 'Triage · Route · Dispatch',
+    title: 'Calm triage when something goes wrong',
+    description:
+      'Detects urgency in real time, gives immediate safety guidance, and dispatches the closest available technician.',
+    ctaLabel: 'See dispatch case study',
+    ctaHref: '#projects',
+    image: '/images/moments/moment-2.jpg',
+    asks: [
+      'Water is leaking under my sink!',
+      'My AC blew warm air all night.',
+      'I need someone here today.',
+    ],
+    icon: AlertTriangle,
   },
   {
-    industry: 'Emergency Trades',
-    metric: '1.4s Commit',
-    title: '24/7 Trade Dispatcher',
-    caller: '“Pipe burst under our sink—water everywhere!”',
-    agent: '“Shut off main valve clockwise. Plumber ETA 25m.”',
-    outcome: 'Tech Dispatched',
+    id: 'needs-person',
+    label: 'Needs a person',
+    eyebrow: 'Brief · Transfer · Resolve',
+    title: 'Handed over with the full story',
+    description:
+      'When human judgment matters, Vox Lab transfers the call live with an instant summary so callers never repeat themselves.',
+    ctaLabel: 'Book a walkthrough',
+    ctaHref: '/demo',
+    image: '/images/moments/moment-3.jpg',
+    asks: [
+      'Can I speak to the manager?',
+      'I need a custom commercial quote.',
+      "Transfer me to Dr. Patel's desk.",
+    ],
+    icon: UserRound,
   },
   {
-    industry: 'Real Estate',
-    metric: 'EN · AR · HI',
-    title: 'Dubai Property Agent',
-    caller: '“Looking for a 2BR in Dubai Marina, 2.8M AED.”',
-    agent: '“3 waterfront units match—booked tour for 4 PM.”',
-    outcome: 'Viewing Booked',
+    id: 'comes-back',
+    label: 'Repeat caller',
+    eyebrow: 'Recall · Update · Confirm',
+    title: 'Recognised, never re-asked',
+    description:
+      'Weeks later on phone or WhatsApp, the agent pulls up their past job, address, and preferences automatically.',
+    ctaLabel: 'See how it works',
+    ctaHref: '#walkthrough',
+    image: '/images/moments/moment-4.jpg',
+    asks: [
+      'Same address as last month.',
+      'Did my technician confirm 2 PM?',
+      'Can we move it to Friday?',
+    ],
+    icon: RotateCcw,
   },
   {
-    industry: 'Healthcare',
-    metric: 'HIPAA Logged',
-    title: 'Medical Clinic Desk',
-    caller: '“Need a follow-up with Dr. Patel this week.”',
-    agent: '“Reserved tomorrow 9:30 AM + sent arrival note.”',
-    outcome: 'Visit Scheduled',
-  },
-  {
-    industry: 'Outbound Sales',
-    metric: '0.8s Dial',
-    title: 'Outbound Sales SDR',
-    caller: '“I just submitted the demo form 1 second ago!”',
-    agent: '“Have 15 mins tomorrow at 2 PM? Invite sent.”',
-    outcome: 'CRM Synced',
+    id: 'reach-out',
+    label: 'You reach out first',
+    eyebrow: 'Call Back · Qualify · Sync',
+    title: 'Outbound speed-to-lead in <1 second',
+    description:
+      'The moment a lead submits a form, your agent calls them back, qualifies intent, and syncs notes straight to your CRM.',
+    ctaLabel: 'Hear Nora live',
+    ctaHref: '#ai-team',
+    image: '/images/moments/moment-5.jpg',
+    asks: [
+      'I just submitted your quote form!',
+      'Can we move my slot to 11 AM?',
+      'Send me the viewing details.',
+    ],
+    icon: Megaphone,
   },
 ]
 
-export function VoiceUseCasesSection() {
-  const [activeIndex, setActiveIndex] = useState<number>(0)
-  const [selectedSlot, setSelectedSlot] = useState<number>(0)
+export function VoiceUseCasesSection({
+  onNavigate,
+}: {
+  onNavigate?: (path: string) => void
+}) {
+  const [activeIndex, setActiveIndex] = useState(0)
 
-  const prev = () =>
-    setActiveIndex((i) => (i - 1 + TABS.length) % TABS.length)
-  const next = () => setActiveIndex((i) => (i + 1) % TABS.length)
+  const handleLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string
+  ) => {
+    if (href.startsWith('/') && onNavigate) {
+      e.preventDefault()
+      onNavigate(href)
+    }
+  }
 
   return (
     <section id="use-cases" className="section-container py-20 sm:py-28">
       <Reveal>
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-white">
-            What our voice agents handle
+        <div className="max-w-3xl mb-10">
+          <div className="text-xs font-mono uppercase tracking-[0.16em] text-[#26b65a] mb-3">
+            Full Call Lifecycle
+          </div>
+          <h2 className="font-heading text-3xl sm:text-5xl font-bold tracking-[-0.04em] text-white leading-[1.05]">
+            Every call moment, handled.
           </h2>
+          <p className="mt-4 text-sm sm:text-base text-white/65 leading-relaxed max-w-2xl">
+            A customer relationship comes down to a handful of critical calls. Vox Lab
+            makes sure every one ends with a booked job, a clear answer, or a warm handoff.
+          </p>
         </div>
       </Reveal>
 
-      <Reveal delayMs={80}>
-        {/* 4-Column Horizontal Tab Bar */}
+      {/* Desktop: 1+4 Expanding Accordion | Mobile: Horizontal Snap Carousel */}
+      <Reveal delayMs={100}>
         <div
           role="tablist"
-          aria-label="Voice agent use cases"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6"
+          aria-label="Moments in a customer call lifecycle"
+          className="flex md:gap-[10px] gap-3 md:h-[480px] overflow-x-auto md:overflow-visible snap-x snap-mandatory md:snap-none pb-4 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {TABS.map((tab, idx) => {
-            const active = activeIndex === idx
+          {MOMENTS.map((item, idx) => {
+            const isOn = idx === activeIndex
+            const Icon = item.icon
+
             return (
-              <button
-                key={tab.id}
+              <div
+                key={item.id}
                 role="tab"
-                type="button"
-                aria-selected={active}
+                tabIndex={0}
+                aria-selected={isOn}
                 onClick={() => setActiveIndex(idx)}
-                className={`text-left rounded-2xl p-5 transition-all duration-300 cursor-pointer ${
-                  active
-                    ? 'bg-[#161616] border border-white/[0.12] shadow-[0_10px_30px_rgba(0,0,0,0.45)]'
-                    : 'bg-transparent border border-transparent hover:bg-white/[0.03]'
-                }`}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setActiveIndex(idx)
+                  }
+                }}
+                className={`group relative overflow-hidden rounded-[18px] bg-[#070c09] border border-white/[0.08] text-white select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#26b65a]
+                  flex-[0_0_82vw] max-w-[330px] md:max-w-none h-[410px] md:h-full snap-start md:snap-align-none
+                  transition-none md:transition-[flex] md:duration-[750ms] md:ease-[cubic-bezier(0.65,0,0.35,1)]
+                  ${
+                    isOn
+                      ? 'md:flex-[4.6_1_0] md:cursor-default border-white/[0.14]'
+                      : 'md:flex-[1_1_0] cursor-pointer hover:border-[#26b65a]/40'
+                  }`}
               >
-                <h3
-                  className={`font-heading text-base font-bold tracking-tight transition-colors ${
-                    active ? 'text-white' : 'text-white/80'
+                {/* Background Photo */}
+                <img
+                  src={item.image}
+                  alt={item.label}
+                  className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-[750ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${
+                    isOn
+                      ? 'saturate-95 brightness-90 scale-100'
+                      : 'saturate-95 brightness-90 md:saturate-50 md:brightness-[0.62] md:group-hover:brightness-[0.75]'
+                  }`}
+                />
+
+                {/* Gradient Scrim */}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 transition-opacity duration-500 ${
+                    isOn ? 'opacity-100' : 'opacity-100 md:opacity-75'
+                  }`}
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(5,10,7,0.42) 0%, rgba(5,10,7,0.18) 38%, rgba(5,10,7,0.9) 100%)',
+                  }}
+                />
+
+                {/* Top-Left Icon Badge + Active Label */}
+                <div className="absolute top-[18px] left-[18px] right-[18px] flex items-center gap-2.5 z-10">
+                  <span
+                    className={`w-9 h-9 rounded-[10px] border backdrop-blur-md grid place-items-center shrink-0 transition-colors ${
+                      isOn
+                        ? 'bg-[#26b65a]/25 border-[#26b65a]/45 text-white'
+                        : 'bg-white/15 border-white/25 text-white/90'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <span
+                    className={`text-[13.5px] font-semibold whitespace-nowrap transition-opacity duration-300 ${
+                      isOn
+                        ? 'opacity-100 md:delay-300'
+                        : 'opacity-100 md:opacity-0 md:pointer-events-none'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </div>
+
+                {/* Top-Right Floating Question Pills (Desktop Expanded Only) */}
+                <div
+                  aria-hidden="true"
+                  className={`hidden lg:flex flex-col items-end gap-2 absolute top-6 right-6 w-[290px] max-w-[46%] z-10 transition-all duration-500 ${
+                    isOn
+                      ? 'opacity-100 translate-y-0 delay-350'
+                      : 'opacity-0 -translate-y-2 pointer-events-none'
                   }`}
                 >
-                  {tab.title}
-                </h3>
-                <p
-                  className={`mt-1.5 text-xs sm:text-[13px] leading-relaxed transition-colors ${
-                    active ? 'text-white/70' : 'text-[#888888]'
+                  {item.asks.map((ask) => (
+                    <span
+                      key={ask}
+                      className="rounded-[14px_14px_4px_14px] bg-white/95 text-[#0a0f0c] px-3.5 py-2 text-[13px] font-medium leading-snug shadow-[0_10px_24px_-10px_rgba(0,0,0,0.65)]"
+                    >
+                      {ask}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Collapsed Vertical Rotated Label (Desktop Collapsed Only) */}
+                <span
+                  aria-hidden="true"
+                  className={`hidden md:block absolute bottom-[22px] left-1/2 -translate-x-1/2 rotate-180 [writing-mode:vertical-rl] whitespace-nowrap text-[14px] font-semibold tracking-[0.02em] text-white/90 z-10 transition-opacity duration-300 ${
+                    isOn ? 'opacity-0 pointer-events-none' : 'opacity-100 delay-300'
                   }`}
                 >
-                  {tab.desc}
-                </p>
-              </button>
+                  {item.label}
+                </span>
+
+                {/* Bottom-Left Copy Block */}
+                <div
+                  className={`absolute bottom-5 left-5 right-5 sm:bottom-6 sm:left-6 sm:right-6 md:w-[min(480px,calc(100%-48px))] flex flex-col gap-2 z-10 transition-all duration-500 ${
+                    isOn
+                      ? 'opacity-100 translate-y-0 md:delay-300'
+                      : 'opacity-100 translate-y-0 md:opacity-0 md:translate-y-2.5 md:pointer-events-none'
+                  }`}
+                >
+                  <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.14em] text-[#26b65a]">
+                    {item.eyebrow}
+                  </span>
+                  <h3 className="font-heading text-xl sm:text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-white drop-shadow-sm">
+                    {item.title}
+                  </h3>
+                  <p className="text-[13.5px] sm:text-[15px] leading-relaxed text-white/85">
+                    {item.description}
+                  </p>
+                  <div className="pt-1">
+                    <a
+                      href={item.ctaHref}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleLinkClick(e, item.ctaHref)
+                      }}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold text-white border-b border-white/60 hover:border-[#26b65a] hover:text-[#26b65a] pb-0.5 transition-colors"
+                    >
+                      <span>{item.ctaLabel}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                </div>
+              </div>
             )
           })}
-        </div>
-
-        {/* Full-Width Rounded Showcase Stage with < > Arrows */}
-        <div className="relative overflow-hidden rounded-[24px] border border-white/[0.08] bg-[#0a0a0a] min-h-[430px] flex items-center justify-center px-10 py-8 sm:p-12">
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 50%, rgba(38,182,90,0.3) 0%, rgba(38,182,90,0.1) 36%, rgba(38,182,90,0.02) 60%, transparent 80%)',
-            }}
-          />
-
-          <button
-            type="button"
-            onClick={prev}
-            aria-label="Previous use case"
-            className="absolute left-2 sm:left-5 top-1/2 -translate-y-1/2 z-30 w-7 h-11 sm:w-9 sm:h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={next}
-            aria-label="Next use case"
-            className="absolute right-2 sm:right-5 top-1/2 -translate-y-1/2 z-30 w-7 h-11 sm:w-9 sm:h-14 rounded-full bg-black/75 hover:bg-black/95 border border-white/[0.1] flex items-center justify-center text-white/70 hover:text-white transition-all active:scale-95 cursor-pointer backdrop-blur-md"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-
-          {/* STAGE 0: Appointment Booking — Interactive Calendar Slot Picker + Instant SMS Confirmation */}
-          {activeIndex === 0 && (
-            <div
-              key="stage-booking"
-              className="relative z-10 w-full max-w-3xl animate-enter-stagger grid grid-cols-1 md:grid-cols-2 gap-4 px-6 sm:px-4"
-            >
-              {/* Left: Live Calendar Slot Picker */}
-              <div className="rounded-2xl bg-[#111412]/90 border border-white/[0.1] p-5 space-y-3.5 backdrop-blur-md">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="inline-flex items-center gap-1.5 text-[#26b65a]">
-                    <CalendarCheck className="w-3.5 h-3.5" />
-                    CAL.COM · LIVE SLOTS
-                  </span>
-                  <span className="text-white/40">Click a slot</span>
-                </div>
-
-                <div className="space-y-2">
-                  {[
-                    { time: 'Tonight · 7:30 PM', label: 'Table for 4 · Sonder' },
-                    { time: 'Tomorrow · 9:30 AM', label: 'Dr. Patel · Clinic' },
-                    { time: 'Wed · 10:00 AM', label: 'HVAC Check · Austin' },
-                  ].map((slot, sIdx) => {
-                    const active = selectedSlot === sIdx
-                    return (
-                      <button
-                        key={slot.time}
-                        type="button"
-                        onClick={() => setSelectedSlot(sIdx)}
-                        className={`w-full text-left rounded-xl px-3.5 py-2.5 border flex items-center justify-between text-xs transition-all cursor-pointer ${
-                          active
-                            ? 'bg-[#26b65a]/15 border-[#26b65a]/50 text-white'
-                            : 'bg-white/[0.03] border-white/[0.06] text-white/65 hover:border-white/[0.15]'
-                        }`}
-                      >
-                        <div>
-                          <div className="font-medium text-white">
-                            {slot.time}
-                          </div>
-                          <div className="text-[11px] text-white/50">
-                            {slot.label}
-                          </div>
-                        </div>
-                        {active && (
-                          <span className="rounded-full bg-[#26b65a] px-2 py-0.5 text-[10px] font-mono font-bold text-white">
-                            Selected
-                          </span>
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-
-              {/* Right: Instant SMS Confirmation Preview */}
-              <div className="rounded-2xl bg-[#111412]/90 border border-white/[0.1] p-5 flex flex-col justify-between gap-4 backdrop-blur-md">
-                <div className="flex items-center justify-between text-xs font-mono">
-                  <span className="inline-flex items-center gap-1.5 text-white/75">
-                    <MessageSquare className="w-3.5 h-3.5 text-[#26b65a]" />
-                    INSTANT CONFIRMATION
-                  </span>
-                  <span className="text-[#26b65a]">Sent in 1.2s</span>
-                </div>
-
-                <div className="rounded-xl bg-[#26b65a] p-4 text-xs sm:text-sm text-white leading-relaxed shadow-md">
-                  {selectedSlot === 0 &&
-                    'Confirmed! Your table for 4 at Sonder Copenhagen is locked for Tonight at 7:30 PM. Underground parking is 2 mins away on Bredgade 42.'}
-                  {selectedSlot === 1 &&
-                    'Appointment confirmed with Dr. Patel for Tomorrow at 9:30 AM at Northside Family Health. Please bring your photo ID.'}
-                  {selectedSlot === 2 &&
-                    'Your HVAC diagnostic with Summit Mechanical is booked for Wed 10:00 AM–12:00 PM. You’ll get a text 15 mins before arrival.'}
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] font-mono text-white/50">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[#26b65a]" />
-                    Calendar Invite + Reminder Set
-                  </span>
-                  <span className="text-[#26b65a]">✓ Synced</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 1: Lead Qualification — Speed-to-Lead Waveform + Live CRM Scorecard */}
-          {activeIndex === 1 && (
-            <div
-              key="stage-qualification"
-              className="relative z-10 w-full max-w-3xl animate-enter-stagger space-y-4 px-6 sm:px-4"
-            >
-              {/* Top Speed-to-Lead Banner */}
-              <div className="rounded-xl bg-[#111412]/90 border border-[#26b65a]/35 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                <span className="inline-flex items-center gap-2 text-[#26b65a]">
-                  <span className="w-2 h-2 rounded-full bg-[#26b65a] animate-pulse-dot" />
-                  NEW WEB LEAD → OUTBOUND CALL TRIGGERED IN 0.8s
-                </span>
-                <span className="text-white/60">98% faster than manual follow-up</span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-                {/* Left: Live Qualifying Call */}
-                <div className="md:col-span-5 rounded-2xl bg-[#111412]/90 border border-white/[0.1] p-5 flex flex-col justify-between gap-4">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="inline-flex items-center gap-1.5 text-white">
-                      <PhoneCall className="w-3.5 h-3.5 text-[#26b65a]" />
-                      Layla · Sales AI
-                    </span>
-                    <span className="text-[#26b65a]">00:24</span>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-1.5 h-16">
-                    {[35, 70, 50, 95, 65, 85, 45, 90, 60, 40, 75, 50].map(
-                      (h, idx) => (
-                        <span
-                          key={idx}
-                          className="w-1.5 rounded-full bg-[#26b65a] animate-waveform"
-                          style={{
-                            height: `${h}%`,
-                            animationDelay: `${idx * 0.08}s`,
-                          }}
-                        />
-                      ),
-                    )}
-                  </div>
-
-                  <p className="text-xs text-white/70 italic">
-                    “Got it—2 bedrooms in Dubai Marina around 2.8M AED. Let’s book
-                    tomorrow at 4 PM.”
-                  </p>
-                </div>
-
-                {/* Right: Live CRM Scorecard */}
-                <div className="md:col-span-7 rounded-2xl bg-[#111412]/90 border border-white/[0.1] p-5 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-white/50">HUBSPOT / SUPABASE LEAD CARD</span>
-                    <span className="inline-flex items-center gap-1 text-[#26b65a]">
-                      <Flame className="w-3.5 h-3.5" /> Hot Lead
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-2.5">
-                      <div className="text-white/40 text-[11px]">Property</div>
-                      <div className="font-medium text-white mt-0.5">
-                        2BR · Dubai Marina
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-2.5">
-                      <div className="text-white/40 text-[11px]">Budget</div>
-                      <div className="font-medium text-white mt-0.5">
-                        2.8M AED
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-2.5">
-                      <div className="text-white/40 text-[11px]">Languages</div>
-                      <div className="font-medium text-white mt-0.5">
-                        EN · AR · HI
-                      </div>
-                    </div>
-                    <div className="rounded-lg bg-[#26b65a]/10 border border-[#26b65a]/30 p-2.5">
-                      <div className="text-[#26b65a] text-[11px]">Next Step</div>
-                      <div className="font-medium text-white mt-0.5">
-                        Viewing Booked ✓
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 2: Dispatch Agent — Address Geocoding + Technician Drive-Time Radar */}
-          {activeIndex === 2 && (
-            <div
-              key="stage-dispatch"
-              className="relative z-10 w-full max-w-3xl animate-enter-stagger space-y-4 px-6 sm:px-4"
-            >
-              <div className="rounded-xl bg-[#111412]/90 border border-white/[0.1] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-2 font-medium text-white">
-                  <MapPin className="w-4 h-4 text-[#26b65a]" />
-                  2410 S Congress Ave, Austin · Outdoor HVAC Rattle
-                </span>
-                <span className="font-mono text-[#26b65a]">
-                  15-Min Drive Cap
-                </span>
-              </div>
-
-              {/* Visual Technician Drive-Time Comparison Bars */}
-              <div className="rounded-2xl bg-[#111412]/90 border border-white/[0.1] p-5 space-y-3.5">
-                <div className="text-[11px] font-mono text-white/45">
-                  OSRM ROAD TRANSIT CHECK (14-DAY TECHNICIAN HORIZON)
-                </div>
-
-                {[
-                  {
-                    tech: 'Tech #1 · South Austin',
-                    mins: '11.4 min',
-                    pct: '38%',
-                    matched: true,
-                  },
-                  {
-                    tech: 'Tech #2 · North Lamar',
-                    mins: '24.8 min',
-                    pct: '82%',
-                    matched: false,
-                  },
-                  {
-                    tech: 'Tech #3 · Round Rock',
-                    mins: '31.0 min',
-                    pct: '96%',
-                    matched: false,
-                  },
-                ].map((t) => (
-                  <div key={t.tech} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span
-                        className={
-                          t.matched
-                            ? 'font-medium text-white'
-                            : 'text-white/50'
-                        }
-                      >
-                        {t.tech}
-                      </span>
-                      <span
-                        className={`font-mono ${
-                          t.matched ? 'text-[#26b65a] font-semibold' : 'text-white/40'
-                        }`}
-                      >
-                        {t.mins} {t.matched ? '· ✓ Nearest Match' : '· Outside cap'}
-                      </span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-white/[0.05] overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          t.matched ? 'bg-[#26b65a]' : 'bg-white/15'
-                        }`}
-                        style={{ width: t.pct }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="rounded-xl bg-[#26b65a]/10 border border-[#26b65a]/35 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-                <span className="text-white font-medium">
-                  Arrival Window Queued: Wed · 10:00 AM – 12:00 PM
-                </span>
-                <span className="font-mono text-[#26b65a]">
-                  +30% Booking Density
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 3: Live Across Industries — Upgraded 6-Card Grid with Clear Badges & Outcomes */}
-          {activeIndex === 3 && (
-            <div
-              key="stage-all"
-              className="relative z-10 w-full animate-enter-stagger px-4 sm:px-8"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-                {INDUSTRY_CARDS.map((card) => (
-                  <div
-                    key={card.title}
-                    className="rounded-xl bg-[#0f1310]/90 border border-white/[0.1] p-4 backdrop-blur-md hover:border-[#26b65a]/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="rounded-full bg-[#26b65a]/15 border border-[#26b65a]/30 px-2.5 py-0.5 text-[10px] font-mono text-[#26b65a]">
-                          {card.industry}
-                        </span>
-                        <span className="text-[10px] font-mono text-white/45">
-                          {card.metric}
-                        </span>
-                      </div>
-                      <div className="font-heading text-sm font-bold text-white">
-                        {card.title}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5 text-[11px] leading-snug">
-                      <div className="rounded-lg bg-white/[0.04] px-2.5 py-1.5 text-white/70">
-                        {card.caller}
-                      </div>
-                      <div className="rounded-lg bg-[#26b65a]/12 border border-[#26b65a]/25 px-2.5 py-1.5 text-emerald-200">
-                        {card.agent}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-white/[0.06]">
-                      <span className="inline-flex items-center gap-1.5 text-[#26b65a]">
-                        <Check className="w-3 h-3" /> {card.outcome}
-                      </span>
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#26b65a] animate-pulse-dot" />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </Reveal>
     </section>

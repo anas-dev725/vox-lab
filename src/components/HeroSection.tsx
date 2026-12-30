@@ -230,7 +230,7 @@ export function HeroSection() {
     <>
       <section
         aria-label="Vox Lab hero"
-        className="relative overflow-hidden pt-6 sm:pt-10 pb-16 sm:pb-24"
+        className="relative overflow-x-clip pt-6 sm:pt-10 pb-16 sm:pb-24"
       >
         {/* Background Grid + Intense Emerald Radial Glow synced to live voice */}
         <style>{`
@@ -239,12 +239,20 @@ export function HeroSection() {
             50% { opacity: 0.9; transform: scale(1.03); }
           }
         `}</style>
-        <div className="pointer-events-none absolute inset-0 hero-grid-bg" />
         <div
-          className="pointer-events-none absolute inset-x-0 top-[140px] bottom-[-80px] hero-radial-glow"
+          className="pointer-events-none absolute inset-0 hero-grid-bg"
+          style={{
+            maskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 78%, transparent 100%)',
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 top-[140px] bottom-[-120px] hero-radial-glow"
           style={{
             animation: demoMode === 'call' ? 'voxGlowSync 2.6s ease-in-out infinite' : undefined,
             opacity: demoMode === 'call' ? undefined : 0.45,
+            maskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
+            WebkitMaskImage: 'linear-gradient(to bottom, black 72%, transparent 100%)',
           }}
         />
 
@@ -543,16 +551,6 @@ export function HeroSection() {
           </div>
         </div>
       </section>
-
-      {/* Sub-caption */}
-      <div className="section-container pb-12 text-center">
-        <p className="mx-auto max-w-[52rem] text-sm sm:text-base text-white/70 leading-relaxed">
-          <span className="text-white font-medium">Zero missed calls.</span>{' '}
-          Instant calendar & CRM booking. Available{' '}
-          <span className="text-[#26b65a] font-medium">24/7</span> in English,
-          Danish, Arabic & Hindi.
-        </p>
-      </div>
 
       {/* Tech Stack Strip */}
       <section

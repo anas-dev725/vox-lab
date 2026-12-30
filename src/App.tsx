@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { AnnouncementAndHeader } from './components/AnnouncementAndHeader'
 import { HeroSection } from './components/HeroSection'
-import { LiveAgentWalkthrough } from './components/LiveAgentWalkthrough'
 import { FeaturesBentoSection } from './components/FeaturesBentoSection'
 import { VoiceUseCasesSection } from './components/VoiceUseCasesSection'
 import { VoiceTeamSection } from './components/VoiceTeamSection'
@@ -41,7 +40,6 @@ export default function App() {
         <VoiceUseCasesSection onNavigate={navigate} />
         <FeaturesBentoSection />
         <VoiceTeamSection onNavigate={navigate} />
-        <LiveAgentWalkthrough />
         <UseCasesSection />
         <FaqSection />
         <BottomCtaAndFooter onNavigate={navigate} />

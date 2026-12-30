@@ -91,7 +91,7 @@ export function BottomCtaAndFooter({ onNavigate }: { onNavigate?: (path: string)
             <div>
               <h4 className="font-heading font-bold text-white mb-3.5">Explore</h4>
               <ul className="space-y-2.5 text-white/50 text-xs sm:text-[13px]">
-                <li><a href="#walkthrough" className="hover:text-white transition-colors">Live Walkthrough</a></li>
+                <li><a href="#ai-team" className="hover:text-white transition-colors">Voice Samples</a></li>
                 <li><a href="#features" className="hover:text-white transition-colors">Capabilities</a></li>
                 <li><a href="#projects" className="hover:text-white transition-colors">Voice Agents</a></li>
                 <li><a href="#faq" className="hover:text-white transition-colors">FAQ</a></li>

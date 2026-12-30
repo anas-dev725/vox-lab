@@ -279,7 +279,7 @@ export function HeroSection() {
         <div className="section-container relative z-10 flex flex-col items-center text-center">
           {/* Studio Badge */}
           <a
-            href="#walkthrough"
+            href="#use-cases"
             className="animate-enter-stagger inline-flex items-center gap-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] px-3.5 py-1.5 text-xs sm:text-[13px] text-white/85 transition-colors mb-7"
             style={{ filter: 'drop-shadow(rgba(4, 21, 10, 0.1) 0px 1px 12px)' }}
           >
@@ -316,7 +316,7 @@ export function HeroSection() {
             style={{ animationDelay: '180ms' }}
           >
             <a
-              href="#walkthrough"
+              href="#ai-team"
               className="group btn-primary-glow inline-flex items-center gap-2 rounded-full min-h-12 px-6 py-3 font-heading text-[15px] font-bold tracking-[-0.01em]"
             >
               <span>See Live Agents</span>

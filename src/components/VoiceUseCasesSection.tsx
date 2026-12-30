@@ -84,7 +84,7 @@ const MOMENTS: MomentItem[] = [
     description:
       'Weeks later on phone or WhatsApp, the agent pulls up their past job, address, and preferences automatically.',
     ctaLabel: 'See how it works',
-    ctaHref: '#walkthrough',
+    ctaHref: '#features',
     image: '/images/moments/moment-4.jpg',
     asks: [
       'Same address as last month.',

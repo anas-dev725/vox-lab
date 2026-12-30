@@ -26,7 +26,7 @@ const TEAM_AGENTS: AgentCardData[] = [
     rate: 1.02,
     features: ['Answer customer calls', 'Book appointments', 'Transfer urgent calls'],
     ctaLabel: 'See Maya in action',
-    targetHref: '#walkthrough',
+    targetHref: '#projects',
   },
   {
     id: 'alex',
